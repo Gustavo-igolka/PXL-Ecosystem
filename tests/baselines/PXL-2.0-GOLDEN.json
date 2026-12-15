@@ -1,0 +1,195 @@
+{
+  "format": "PXL2-RGBA-GOLDEN-1",
+  "referenceImplementation": "legacy/pcs-2.0/pixel-command-studio.html",
+  "verification": {
+    "method": "Direct browser comparison of legacy PCS 2.0 and extracted Alpha parser/renderer",
+    "fixtures": 27,
+    "passed": 27,
+    "failed": 0,
+    "result": "PASS",
+    "note": "Valid fixtures matched by canvas dimensions and SHA-256 of raw RGBA bytes. Invalid fixtures matched by error code, line and message."
+  },
+  "results": [
+    {
+      "id": "basic-1x1",
+      "width": 1,
+      "height": 1,
+      "rgbaBytes": 4,
+      "sha256": "e3820096cb82366b860b8a4e668453a7aaaf423af03bdf289fa308ea03a79332"
+    },
+    {
+      "id": "default-black",
+      "width": 2,
+      "height": 1,
+      "rgbaBytes": 8,
+      "sha256": "ce91ba268e126ac6e380a3218acd6ea084229097351b203a3f02cd4f04d01cac"
+    },
+    {
+      "id": "color",
+      "width": 2,
+      "height": 1,
+      "rgbaBytes": 8,
+      "sha256": "45f317490229b18f7996a79d6fcc5530fd3c67f0b066a13a267956f19858c3fb"
+    },
+    {
+      "id": "line",
+      "width": 5,
+      "height": 5,
+      "rgbaBytes": 100,
+      "sha256": "ebd519ae40475c0c8ee22c89d255768361e83f1a7ef8ddf3c5aae5efe543984b"
+    },
+    {
+      "id": "rect-inclusive",
+      "width": 4,
+      "height": 4,
+      "rgbaBytes": 64,
+      "sha256": "ec8d48f324ed4f534316d094bf64e6e70b760c60fa351eb5726a349bcf525db1"
+    },
+    {
+      "id": "rect-reversed",
+      "width": 4,
+      "height": 4,
+      "rgbaBytes": 64,
+      "sha256": "885a477496cabbdf342d09b2e79bd7beec77637478d3faeb031527235e319c17"
+    },
+    {
+      "id": "outline",
+      "width": 5,
+      "height": 5,
+      "rgbaBytes": 100,
+      "sha256": "eee03445bb204632ae793799e735ba24de5bacea09beb141ac9752416389582c"
+    },
+    {
+      "id": "circle-zero",
+      "width": 3,
+      "height": 3,
+      "rgbaBytes": 36,
+      "sha256": "4990555adc6dc920174f5429ca09a05e9fcc00f6eaa2484a3a10f054c2a008d5"
+    },
+    {
+      "id": "circle-three",
+      "width": 9,
+      "height": 9,
+      "rgbaBytes": 324,
+      "sha256": "1e8b576aee01808535b56d1851f81eb9544b2dd2487da0ea36e4de4a290c016f"
+    },
+    {
+      "id": "erase",
+      "width": 2,
+      "height": 1,
+      "rgbaBytes": 8,
+      "sha256": "45f317490229b18f7996a79d6fcc5530fd3c67f0b066a13a267956f19858c3fb"
+    },
+    {
+      "id": "fill",
+      "width": 3,
+      "height": 2,
+      "rgbaBytes": 24,
+      "sha256": "a65f25bb6c9613a97d278944d3b8a1533535585d481b4a1d3eefe532dbe04212"
+    },
+    {
+      "id": "clear-preserves-color",
+      "width": 2,
+      "height": 2,
+      "rgbaBytes": 16,
+      "sha256": "02e7008a318d32906940490dd873e633d9122aff0aa90d40b185d605535c2fd4"
+    },
+    {
+      "id": "transparent",
+      "width": 3,
+      "height": 3,
+      "rgbaBytes": 36,
+      "sha256": "6db65fd59fd356f6729140571b5bcd6bb3b83492a16e1bf0a3884442fc3c8a0e"
+    },
+    {
+      "id": "overlap-order",
+      "width": 2,
+      "height": 1,
+      "rgbaBytes": 8,
+      "sha256": "a87056506a35a3b1df92b87636b5841ddea18a199859c1c843b6cdbce40fce1c"
+    },
+    {
+      "id": "off-canvas-pixel",
+      "width": 2,
+      "height": 2,
+      "rgbaBytes": 16,
+      "sha256": "8c485bae3f6391396a25e84f8d5f98da77f1235718c6915c7a4e0d32001400ea"
+    },
+    {
+      "id": "large-clipped-line",
+      "width": 8,
+      "height": 8,
+      "rgbaBytes": 256,
+      "sha256": "3734b090cbc9943cb6dc1cd99b60d22c141febe49ff3c907cb8aed60285b7074"
+    },
+    {
+      "id": "markdown-fence",
+      "width": 2,
+      "height": 2,
+      "rgbaBytes": 16,
+      "sha256": "8c485bae3f6391396a25e84f8d5f98da77f1235718c6915c7a4e0d32001400ea"
+    },
+    {
+      "id": "hash-comment",
+      "width": 2,
+      "height": 2,
+      "rgbaBytes": 16,
+      "sha256": "356cd7f66836157e610b5d5350f885ab160d233db0aa31c0e09fe1f354c0fdbe"
+    },
+    {
+      "id": "slash-comment",
+      "width": 2,
+      "height": 2,
+      "rgbaBytes": 16,
+      "sha256": "356cd7f66836157e610b5d5350f885ab160d233db0aa31c0e09fe1f354c0fdbe"
+    },
+    {
+      "id": "error-missing-canvas",
+      "error": "E002",
+      "line": 1,
+      "message": "Первая команда должна быть CANVAS."
+    },
+    {
+      "id": "error-invalid-arg",
+      "error": "E003",
+      "line": 2,
+      "message": "Ожидается 2 целых чисел."
+    },
+    {
+      "id": "error-dimension",
+      "error": "E004",
+      "line": 1,
+      "message": "Размер холста должен быть от 1 до 512."
+    },
+    {
+      "id": "error-hex",
+      "error": "E005",
+      "line": 2,
+      "message": "Неверный цвет. Используй формат #RRGGBB."
+    },
+    {
+      "id": "error-radius",
+      "error": "E006",
+      "line": 2,
+      "message": "Радиус должен быть от 0 до 512."
+    },
+    {
+      "id": "error-unknown",
+      "error": "E009",
+      "line": 2,
+      "message": "Неизвестная команда: WAT."
+    },
+    {
+      "id": "error-command-limit",
+      "error": "E007",
+      "line": 5001,
+      "message": "Превышен лимит: максимум 5000 команд."
+    },
+    {
+      "id": "error-length-limit",
+      "error": "E001",
+      "line": 0,
+      "message": "Скрипт слишком большой. Максимум 100 000 символов."
+    }
+  ]
+}
