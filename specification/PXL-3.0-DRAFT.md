@@ -1,6 +1,6 @@
 # PXL 3.0 — Draft Specification
 
-Status: planning draft. Not an implementation contract yet.
+Status: planning draft. The grammar and semantic proposal are being independently audited before implementation.
 
 ## Identity
 
@@ -8,33 +8,43 @@ PXL (Pixel eXecution Language) is a text-based, domain-specific programming lang
 
 PXL is not a general-purpose language. Variables, expressions, functions, conditions and loops exist to control the creation of graphical output.
 
-## Decisions already agreed
+## Decisions currently approved for the proposal
 
 - PXL 3.0 is a full programming language for the pixel-graphics domain.
-- PXL 3.0 retains compatibility with PXL 2.0.
+- PXL 3.0 retains compatibility with PXL 2.0 through explicit dialect selection.
 - A source file without a version declaration uses PXL 2.0 behavior.
-- `VERSION 3.0` opts into PXL 3.0 syntax.
-- PXL 3.0 keywords and drawing commands are uppercase; user-defined identifiers are lowercase.
-- A formal grammar and semantic rules must be documented before implementing the new parser.
-- The initial runtime will be an AST-walker, not a bytecode VM.
-- Runtime execution must have a deterministic instruction budget and resource limits.
-- Animation is in the PXL 3.0 scope.
+- Exact first-line `VERSION 3.0` selects PXL 3.0; version detection happens before lexing.
+- PXL 2.0 remains unchanged, including its original space-separated command syntax.
+- PXL 3.0 uses comma-separated drawing-command arguments.
+- PXL 3.0 keywords and drawing commands are uppercase; user identifiers are lowercase ASCII.
+- PXL 3.0 statements are line-terminated and use `//` comments.
+- PXL 3.0 uses integer and color values, inferred variable types, lexical scopes and no shadowing.
+- The initial runtime is an AST-walker, not a bytecode VM.
+- Runtime execution has a deterministic 100,000-tick budget and structural resource limits.
+- Functions are procedures; recursion and expression-level calls are excluded from the first language milestone.
+- Bounded ascending FOR loops use inclusive `start..end` bounds.
+- Animation is in the overall PXL 3.0 scope, but not in the initial 3.0.0 language-core milestone.
 - The `.pxl` project format will contain source code and project metadata.
 - PXLPNG will use the same PXL execution/rendering core as PCS.
 
-## Candidate language features
+## Initial language-core scope
 
-These are proposals pending grammar review:
-
+- Lexer, parser and AST with source-aware diagnostics.
 - Integer and color variables.
 - Arithmetic, comparison and logical expressions.
-- `IF / ELSEIF / ELSE / END`.
-- Bounded `FOR identifier IN start..end ... END` loops.
-- User-defined `FUNC ... END` functions with arguments.
-- Named color palettes.
-- Inclusive coordinate ranges using `..`.
+- IF / ELSEIF / ELSE / END.
+- Bounded FOR / END.
+- User-defined procedures with parameters and CALL statements.
+- Deterministic execution budget and resource guards.
+- Exact PXL 2.0 regression compatibility.
+
+## Candidate features for later milestones
+
+- Named color palettes and palette operations.
+- General inclusive coordinate ranges.
 - Explicit symmetry constructs or mirror operations.
 - Frame declarations, per-frame duration and loop metadata.
+- Layer support and frame × layer editing.
 
 ## Candidate animation model
 
@@ -48,10 +58,10 @@ These are proposals pending grammar review:
 ## Compatibility
 
 - No version declaration means PXL 2.0.
-- `VERSION 3.0` selects the PXL 3.0 grammar and runtime.
+- Exact first-line `VERSION 3.0` selects PXL 3.0.
 - PXL 2.0 command behavior and E001–E009 meanings must not silently change.
 - The legacy implementation is retained as a reference and regression oracle.
 
-## Not yet finalized
+## Remaining specification work
 
-Exact grammar, declaration syntax, type rules, function return behavior, scope rules, instruction accounting, resource limits, frame syntax, palette syntax, symmetry syntax, project-file serialization and warning behavior remain open until documented and reviewed.
+Exact new error-code allocation, deterministic diagnostic precedence, `.pxl` metadata serialization, palette syntax, symmetry syntax, general coordinate-range syntax, frame syntax and animation resource limits remain to be specified after the core grammar audit.
