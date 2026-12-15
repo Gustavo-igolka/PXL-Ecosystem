@@ -6,7 +6,7 @@ Status: working decision record, 2026-12-16.
 
 - A file whose first physical line is exactly `VERSION 3.0` uses PXL 3.0. If that declaration is absent, it uses PXL 2.0.
 - The version declaration is part of the text source; `.pxl` is not a ZIP or binary container at this stage.
-- One parser implementation will support two dialect modes. PXL 2.0 and PXL 3.0 use separate lexical/grammar rules where necessary, while sharing the AST and downstream execution interfaces where safe.
+- The target architecture is one public parser pipeline with two dialect modes. The just-extracted `pxl2-parser.js` is a preservation/refactoring step for the legacy behavior, not a decision to maintain two independent long-term parser products. PXL 2.0 compatibility will be isolated behind the dialect boundary; shared AST/runtime interfaces will be introduced only where they do not alter observable 2.0 behavior.
 - PXL 2.0 full-line `#` comments and `//` comments remain accepted exactly as in the legacy implementation. PXL 3.0 uses `//` comments; `#RRGGBB` is a color literal.
 - PXL 3.0 identifiers are ASCII, case-sensitive, begin with a letter or underscore, and may then contain letters, digits or underscores. Reserved words cannot be identifiers.
 - Coordinate ranges use `..` and are inclusive at both ends.
@@ -15,7 +15,7 @@ Status: working decision record, 2026-12-16.
 - Declarations may appear before the first executable `CANVAS`. `CANVAS` must be the first executed drawing command.
 - Function declarations are collected before execution, so a function may be declared later in the file than its call site.
 - PXL 3.0 initial implementation excludes `WHILE`, recursion, closures, arrays, objects and imports.
-- The initial 3.0.0 milestone is language core and compatibility: lexer, parser, AST, variables, expressions, conditions, bounded loops, deterministic limits and PXL 2.0 regression. Animation, layers and advanced art tools are later milestones.
+- The initial 3.0.0 milestone is language core and compatibility: lexer, parser, AST, variables, expressions, conditions, bounded loops, deterministic limits and PXL 2.0 regression. Animation, layers and advanced art tools are later milestones. The renderer API will not be changed pre-emptively; a frame-context extension will be designed when the frame execution contract is specified.
 
 ## Compatibility contract
 
