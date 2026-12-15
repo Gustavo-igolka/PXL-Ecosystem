@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel Command Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--p:#151c2b;--p2:#202a3e;--line:#303c53;--txt:#eef2ff;--muted:#9aa8c0;--accent:#91a2ff;--good:#78d6a0;--bad:#ff8c9b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{background:var(--p2);color:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--accent);background:#344267}header{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#111725;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}.brand{font-weight:750}.brand b{color:var(--accent)}.grow{flex:1}main{display:grid;grid-template-columns:minmax(300px, .95fr) minmax(300px,1.05fr);gap:12px;padding:12px;max-width:1500px;margin:auto}.panel{background:var(--p);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.panel h2{font-size:15px;margin:0 0 9px}.sub{color:var(--muted);font-size:12px;line-height:1.5}.editor{width:100%;height:62vh;min-height:390px;resize:vertical;background:#090e18;color:#dce5ff;border:1px solid var(--line);border-radius:9px;padding:13px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;user-select:text}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.primary{background:#465b9e;border-color:#8194e4}.canvasWrap{height:min(62vh,680px);min-height:360px;display:grid;place-items:center;overflow:auto;border:1px solid var(--line);border-radius:9px;background-color:#20283a;background-image:linear-gradient(45deg,#2c3549 25%,transparent 25%),linear-gradient(-45deg,#2c3549 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2c3549 75%),linear-gradient(-45deg,transparent 75%,#2c3549 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}#preview{image-rendering:pixelated;max-width:none;box-shadow:0 8px 28px #0009}.status{margin-top:8px;color:var(--muted);font-size:12px;min-height:20px}.status.error{color:var(--bad)}.status.ok{color:var(--good)}.prompt{margin-top:12px}.prompt textarea{width:100%;height:175px;resize:vertical;background:#090e18;color:#dce5ff;border:1px solid var(--line);border-radius:9px;padding:10px;font:12px/1.5 ui-monospace,monospace;user-select:text}.help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.help div{background:#101624;border:1px solid var(--line);border-radius:8px;padding:7px}.help code{color:#c4ceff}.help small{display:block;color:var(--muted);margin-top:3px}.foot{padding:0 14px 18px;color:var(--muted);font-size:12px;max-width:1500px;margin:auto}@media(max-width:850px){main{grid-template-columns:1fr}.editor{height:42vh;min-height:280px}.canvasWrap{height:44vh;min-height:280px}}@media(max-width:500px){header{padding:0 7px}.brand{font-size:12px}header button{padding:7px;font-size:12px}.help{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><button id="home" title="На главную">⌂</button><div class="brand">GAMESBOR <b>/ PIXEL COMMAND STUDIO</b></div><div class="grow"></div><button id="copyPrompt">ИИ-инструкция</button><button id="export">PNG</button></header>
+<main><section class="panel"><h2>Текстовые команды</h2><div class="sub">Пиши или вставляй команды. Каждая строка выполняется сверху вниз. Холст прозрачный, пока пиксели не закрашены.</div>
+<textarea id="code" class="editor" spellcheck="false" aria-label="Команды рисования">CANVAS 32 32
+COLOR #ffcc66
+RECT 8 5 15 13
+COLOR #222222
+PIXEL 10 8
+PIXEL 13 8
+LINE 9 15 14 15</textarea>
+<div class="actions"><button class="primary" id="run">▶ Выполнить</button><button id="clear">Очистить холст</button><button id="sample">Пример</button><button id="copyCode">Копировать код</button></div><div id="status" class="status">Готов к выполнению.</div>
+<div class="prompt"><h2>Инструкция для нейросети</h2><div class="sub">Скопируй этот текст и отправь модели. Она должна вернуть только команды для рисунка.</div><textarea id="promptText" readonly></textarea><div class="actions"><button class="primary" id="copyAI">Скопировать инструкцию для ИИ</button></div></div></section>
+<section class="panel"><h2>Предпросмотр</h2><div class="sub" id="dimensions">32 × 32 px · прозрачный фон</div><div class="canvasWrap"><canvas id="preview" width="32" height="32"></canvas></div><div class="status" id="result">Изображение ещё не создано.</div><h2 style="margin-top:17px">Доступные команды</h2><div class="help">
+<div><code>CANVAS w h</code><small>Размер холста, 1–512</small></div><div><code>COLOR #RRGGBB</code><small>Выбрать цвет</small></div><div><code>PIXEL x y</code><small>Один пиксель</small></div><div><code>LINE x1 y1 x2 y2</code><small>Линия</small></div><div><code>RECT x1 y1 x2 y2</code><small>Заполненный прямоугольник</small></div><div><code>OUTLINE x1 y1 x2 y2</code><small>Контур прямоугольника</small></div><div><code>CIRCLE x y r</code><small>Заполненный круг</small></div><div><code>ERASE x y</code><small>Стереть пиксель</small></div><div><code>FILL</code><small>Залить весь холст текущим цветом</small></div><div><code>CLEAR</code><small>Очистить холст</small></div><div><code>EXPORT</code><small>Служебная команда, PNG скачивается кнопкой</small></div></div>
+</section></main><div class="foot">Координаты начинаются с 0. Цвета — HEX. Незатронутые области остаются прозрачными. Максимум 512 × 512 пикселей.</div>
+<script>
+const $=id=>document.getElementById(id), code=$('code'), canvas=$('preview'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+const aiPrompt=`Ты — генератор пиксельной графики для Pixel Command Studio.
+
+Твоя задача — создавать качественные пиксельные рисунки по описанию пользователя, используя ТОЛЬКО поддерживаемые команды DSL.
+
+Верни результат в одном Markdown-блоке кода без пояснений и дополнительного текста.
+
+1. ПОДДЕРЖИВАЕМЫЕ КОМАНДЫ
+
+CANVAS width height
+COLOR #RRGGBB
+PIXEL x y
+LINE x1 y1 x2 y2
+RECT x1 y1 x2 y2
+OUTLINE x1 y1 x2 y2
+CIRCLE x y radius
+ERASE x y
+FILL
+CLEAR
+
+2. РАЗМЕРЫ И КООРДИНАТЫ
+
+- Размер холста: от 1 до 512 пикселей по каждой стороне.
+- Координаты начинаются с 0.
+- X увеличивается слева направо.
+- Y увеличивается сверху вниз.
+- Все координаты и размеры должны быть целыми числами.
+- Первая команда обязательно CANVAS.
+- CANVAS задаёт размеры единственного холста.
+
+3. ГЕОМЕТРИЯ
+
+PIXEL x y
+- Рисует один пиксель в указанной точке.
+
+LINE x1 y1 x2 y2
+- Рисует линию между двумя точками.
+- Обе конечные точки включены.
+
+RECT x1 y1 x2 y2
+- Рисует заполненный прямоугольник.
+- Координаты задают два противоположных угла.
+- Обе границы включены.
+- Порядок координат не имеет значения.
+
+OUTLINE x1 y1 x2 y2
+- Рисует только границу прямоугольника.
+- Использует те же координаты, что и RECT.
+- Не расширяет прямоугольник наружу.
+
+CIRCLE x y radius
+- X и Y обозначают центр круга.
+- radius обозначает радиус в пикселях.
+- Радиус 0 рисует один пиксель.
+- Например, радиус 3 занимает область 7×7 пикселей; угловые пиксели этой области не обязательно закрашены.
+
+4. ЦВЕТ И ПРОЗРАЧНОСТЬ
+
+- Начальный цвет — чёрный (#000000). COLOR перед первой командой рисования не обязателен.
+- COLOR задаёт цвет для всех следующих команд рисования, включая FILL и CIRCLE.
+- Цвет указывается строго в формате #RRGGBB.
+- CANVAS создаёт прозрачный холст.
+- Незатронутые пиксели остаются прозрачными.
+- FILL заполняет весь холст текущим цветом.
+- ERASE делает указанный пиксель прозрачным. Текущий цвет не используется.
+- CLEAR удаляет все нарисованные пиксели, возвращая холст к прозрачности. Текущий цвет сохраняется.
+- Если нужен непрозрачный фон, используй COLOR и FILL в начале рисунка.
+
+5. ПОРЯДОК РИСОВАНИЯ
+
+Команды выполняются последовательно сверху вниз. Последующие команды могут перекрывать уже нарисованные пиксели.
+
+Рекомендуемый порядок:
+1. Фон.
+2. Задний план.
+3. Основные объекты.
+4. Передний план.
+5. Контуры и мелкие детали.
+
+6. РЕКОМЕНДАЦИИ ПО ПИКСЕЛЬ-АРТУ
+
+- Используй ограниченную палитру: ориентировочно 8–16 цветов.
+- Сохраняй цельные и легко узнаваемые силуэты.
+- Используй симметрию там, где она уместна.
+- Предпочитай чёткие формы и контрастные цвета.
+- Не пытайся создавать сглаживание, градиенты или полупрозрачные эффекты: DSL их не поддерживает.
+- Где возможно, используй RECT, CIRCLE, LINE и OUTLINE вместо большого количества отдельных PIXEL.
+- Минимизируй количество команд, но не удаляй детали, необходимые для узнаваемости объекта.
+- Располагай объекты осмысленно и следи за балансом композиции.
+
+7. ОГРАНИЧЕНИЯ
+
+- Максимум 5000 команд.
+- Максимальная длина скрипта — 100 000 символов.
+- Не используй переменные, циклы, функции, HTML или JavaScript.
+- Не добавляй команды, отсутствующие в списке.
+- Не используй комментарии.
+- Не добавляй EXPORT: сохранение PNG выполняется интерфейсом приложения.
+
+8. ФОРМАТ ОТВЕТА
+
+- Всегда начинай с CANVAS.
+- Используй только команды из списка.
+- Верни все команды в одном Markdown-блоке кода.
+- Не добавляй пояснения, заголовки или описания вне блока кода.
+
+ЗАДАЧА ПОЛЬЗОВАТЕЛЯ:
+[ЗАМЕНИ ЭТОТ ТЕКСТ ОПИСАНИЕМ НУЖНОГО РИСУНКА]
+
+Верни только готовые команды.`;
+$('promptText').value=aiPrompt;
+function status(msg,bad=false){$('status').textContent=msg;$('status').className='status '+(bad?'error':'ok')}
+const MAX_SCRIPT_LENGTH=100000,MAX_COMMANDS=5000;
+const FORBIDDEN_COMMANDS=new Set([]); // Список запретных команд будет добавлен отдельно.
+function makeError(code,line,message){return{code,line,message}}
+function parse(){
+  const source=code.value;
+  if(source.length>MAX_SCRIPT_LENGTH)return{error:makeError('E001',0,'Скрипт слишком большой. Максимум 100 000 символов.')};
+  let lines=source.split(/\r?\n/),lineOffset=0;
+  if(lines.length&&/^\s*```[a-zA-Z0-9_-]*\s*$/.test(lines[0])){lines.shift();lineOffset=1;if(lines.length&&/^\s*```\s*$/.test(lines[lines.length-1]))lines.pop();}
+  let w=32,h=32,color='#000000',ops=[],commandCount=0,seenCanvas=false;
+  for(let i=0;i<lines.length;i++){
+    const lineNumber=i+1+lineOffset,raw=lines[i].trim();
+    if(!raw||raw.startsWith('#')||raw.startsWith('//'))continue;
+    const p=raw.split(/[\s,]+/),cmd=p.shift().toUpperCase(),n=p.map(Number);
+    const fail=(code,message)=>({error:makeError(code,lineNumber,message)});
+    const need=k=>{if(p.length!==k||n.some(v=>!Number.isSafeInteger(v)))throw makeError('E003',lineNumber,'Ожидается '+k+' целых чисел.');};
+    if(!seenCanvas&&cmd!=='CANVAS')return fail('E002','Первая команда должна быть CANVAS.');
+    if(FORBIDDEN_COMMANDS.has(cmd))return fail('E008','Запретная команда: '+cmd+'.');
+    commandCount++;
+    if(commandCount>MAX_COMMANDS)return fail('E007','Превышен лимит: максимум '+MAX_COMMANDS+' команд.');
+    try{
+      switch(cmd){
+        case'CANVAS':
+          need(2);w=n[0];h=n[1];
+          if(w<1||h<1||w>512||h>512)throw makeError('E004',lineNumber,'Размер холста должен быть от 1 до 512.');
+          seenCanvas=true;ops=[];break;
+        case'COLOR':
+          if(p.length!==1||!/^#[0-9a-fA-F]{6}$/.test(p[0]))throw makeError('E005',lineNumber,'Неверный цвет. Используй формат #RRGGBB.');
+          color=p[0];break;
+        case'PIXEL':need(2);ops.push({cmd,n,color});break;
+        case'LINE':case'RECT':case'OUTLINE':need(4);ops.push({cmd,n,color});break;
+        case'CIRCLE':
+          need(3);if(n[2]<0||n[2]>512)throw makeError('E006',lineNumber,'Радиус должен быть от 0 до 512.');
+          ops.push({cmd,n,color});break;
+        case'ERASE':need(2);ops.push({cmd,n});break;
+        case'FILL':need(0);ops.push({cmd,color});break;
+        case'CLEAR':need(0);ops.push({cmd});break;
+        case'EXPORT':need(0);break;
+        default:throw makeError('E009',lineNumber,'Неизвестная команда: '+cmd+'.');
+      }
+    }catch(e){return{error:e.code?e:makeError('E003',lineNumber,e.message||'Некорректная команда.')}};
+  }
+  if(!seenCanvas)return{error:makeError('E002',0,'Не найдена обязательная команда CANVAS.')};
+  return{w,h,ops,commandCount};
+}
+function drawLine(c,x0,y0,x1,y1,w,h){
+  // Cohen–Sutherland clipping keeps Bresenham bounded by the canvas dimensions.
+  const codeOf=(x,y)=>(x<0?1:x>=w?2:0)|(y<0?4:y>=h?8:0);
+  let a=codeOf(x0,y0),b=codeOf(x1,y1);
+  while(true){
+    if(!(a|b))break;
+    if(a&b)return;
+    const out=a||b;let x,y;
+    if(out&8){y=h-1;x=x0+(x1-x0)*(y-y0)/(y1-y0);}
+    else if(out&4){y=0;x=x0+(x1-x0)*(y-y0)/(y1-y0);}
+    else if(out&2){x=w-1;y=y0+(y1-y0)*(x-x0)/(x1-x0);}
+    else{x=0;y=y0+(y1-y0)*(x-x0)/(x1-x0);}
+    x=Math.round(x);y=Math.round(y);
+    if(out===a){x0=x;y0=y;a=codeOf(x0,y0);}else{x1=x;y1=y;b=codeOf(x1,y1);}
+  }
+  x0=Math.max(0,Math.min(w-1,x0));y0=Math.max(0,Math.min(h-1,y0));
+  x1=Math.max(0,Math.min(w-1,x1));y1=Math.max(0,Math.min(h-1,y1));
+  let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+  while(true){c.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;let e=2*err;if(e>=dy){err+=dy;x0+=sx}if(e<=dx){err+=dx;y0+=sy}}
+}
+function execute(){
+  const r=parse();
+  if(r.error){
+    const e=r.error,msg='Ошибка '+e.code+(e.line?' · строка '+e.line:'')+': '+e.message;
+    status(msg,true);$('result').textContent=msg;return false;
+  }
+  canvas.width=r.w;canvas.height=r.h;ctx.clearRect(0,0,r.w,r.h);
+  for(const o of r.ops){
+    const n=o.n||[];ctx.fillStyle=o.color||'#000';
+    switch(o.cmd){
+      case'PIXEL':ctx.fillRect(n[0],n[1],1,1);break;
+      case'LINE':drawLine(ctx,...n,r.w,r.h);break;
+      case'RECT':ctx.fillRect(Math.min(n[0],n[2]),Math.min(n[1],n[3]),Math.abs(n[2]-n[0])+1,Math.abs(n[3]-n[1])+1);break;
+      case'OUTLINE':ctx.strokeStyle=o.color;ctx.lineWidth=1;ctx.strokeRect(Math.min(n[0],n[2])+.5,Math.min(n[1],n[3])+.5,Math.abs(n[2]-n[0]),Math.abs(n[3]-n[1]));break;
+      case'CIRCLE':for(let y=-n[2];y<=n[2];y++)for(let x=-n[2];x<=n[2];x++)if(x*x+y*y<=n[2]*n[2])ctx.fillRect(n[0]+x,n[1]+y,1,1);break;
+      case'ERASE':ctx.clearRect(n[0],n[1],1,1);break;
+      case'FILL':ctx.fillRect(0,0,r.w,r.h);break;
+      case'CLEAR':ctx.clearRect(0,0,r.w,r.h);break;
+    }
+  }
+  $('dimensions').textContent=r.w+' × '+r.h+' px · прозрачный фон';
+  $('result').textContent='Выполнено команд рисования: '+r.ops.length+' (всего команд: '+r.commandCount+')';
+  status('Готово. Ошибок нет.');return true;
+}
+$('run').onclick=execute;$('clear').onclick=()=>{canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);$('result').textContent='Холст очищен.';status('Холст очищен.')};
+$('sample').onclick=()=>{code.value='CANVAS 32 32\nCOLOR #ffcc66\nRECT 8 5 23 23\nCOLOR #222222\nPIXEL 13 12\nPIXEL 19 12\nLINE 13 19 19 19\nCOLOR #e86b75\nRECT 14 24 18 27';execute()};
+$('export').onclick=()=>{const scale=Math.max(1,Math.min(16,Math.floor(4096/Math.max(canvas.width,canvas.height))));const out=document.createElement('canvas');out.width=canvas.width*scale;out.height=canvas.height*scale;const outCtx=out.getContext('2d');outCtx.imageSmoothingEnabled=false;outCtx.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement('a');a.download='pixel-command.png';a.href=out.toDataURL('image/png');a.click()};
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);status(msg)}catch(e){let ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();status(msg)}}
+$('copyAI').onclick=()=>copyText(aiPrompt,'Инструкция для нейросети скопирована.');$('copyPrompt').onclick=()=>{copyText(aiPrompt,'Инструкция для нейросети скопирована.')};$('copyCode').onclick=()=>copyText(code.value,'Команды скопированы.');
+$('home').onclick=()=>location.href='../index.html';execute();
+</script></body></html>
