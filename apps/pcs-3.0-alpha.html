@@ -18,7 +18,7 @@ LINE 9 15 14 15</textarea>
 <div><code>CANVAS w h</code><small>Размер холста, 1–512</small></div><div><code>COLOR #RRGGBB</code><small>Выбрать цвет</small></div><div><code>PIXEL x y</code><small>Один пиксель</small></div><div><code>LINE x1 y1 x2 y2</code><small>Линия</small></div><div><code>RECT x1 y1 x2 y2</code><small>Заполненный прямоугольник</small></div><div><code>OUTLINE x1 y1 x2 y2</code><small>Контур прямоугольника</small></div><div><code>CIRCLE x y r</code><small>Заполненный круг</small></div><div><code>ERASE x y</code><small>Стереть пиксель</small></div><div><code>FILL</code><small>Залить весь холст текущим цветом</small></div><div><code>CLEAR</code><small>Очистить холст</small></div><div><code>EXPORT</code><small>Служебная команда, PNG скачивается кнопкой</small></div></div>
 </section></main><div class="foot">Координаты начинаются с 0. Цвета — HEX. Незатронутые области остаются прозрачными. Максимум 512 × 512 пикселей.</div>
 <script type="module">
-import { renderPxl2 } from "../core/pxl2-renderer.js";
+import { renderPxl2 } from "../src/core/pxl2-renderer.js";
 const $=id=>document.getElementById(id), code=$('code'), canvas=$('preview'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 const aiPrompt=`Ты — генератор пиксельной графики для Pixel Command Studio.
 
