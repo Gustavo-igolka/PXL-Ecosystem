@@ -1,0 +1,83 @@
+# PXL 3.0 — EBNF grammar draft
+
+Status: draft for review. This file describes syntax only; semantic rules and unresolved points are listed in PXL-3.0-DRAFT.md. It is not yet implemented.
+
+## Notation
+- `A = B ;` defines a production.
+- `[ X ]` means optional.
+- `{ X }` means zero or more repetitions.
+- `| ` means alternative.
+- Terminals are quoted.
+- Whitespace between tokens is insignificant except where it separates identifiers/numbers.
+
+## File and declarations
+file            = version-line, newline, { trivia | declaration | executable } ;
+version-line    = "VERSION", whitespace, "3.0" ;
+trivia          = whitespace | newline | comment ;
+comment         = "//", { any-character-except-newline } ;
+
+declaration     = variable-declaration | function-declaration ;
+variable-declaration
+                = "VAR", whitespace, identifier, [ whitespace, "=", whitespace, expression ] ;
+function-declaration
+                = "FUNC", whitespace, identifier, "(", [ parameter-list ], ")", newline,
+                  block, "END" ;
+
+parameter-list  = identifier, { ",", [ whitespace ], identifier } ;
+block           = { statement | trivia } ;
+
+## Statements
+statement       = drawing-command
+                | assignment
+                | conditional
+                | counted-loop
+                | call-statement ;
+
+assignment      = identifier, whitespace, "=", whitespace, expression ;
+conditional     = "IF", whitespace, expression, [ whitespace, "THEN" ], newline,
+                  block,
+                  [ "ELSEIF", whitespace, expression, [ whitespace, "THEN" ], newline, block ],
+                  [ "ELSE", newline, block ],
+                  "END" ;
+counted-loop    = "FOR", whitespace, identifier, whitespace, "IN", whitespace,
+                  expression, whitespace, "..", whitespace, expression, newline,
+                  block, "END" ;
+call-statement  = "CALL", whitespace, identifier, "(", [ argument-list ], ")" ;
+argument-list   = expression, { ",", [ whitespace ], expression } ;
+
+## Drawing commands (PXL 2.0 command forms retained)
+drawing-command = "CANVAS", whitespace, integer, whitespace, integer
+                | "COLOR", whitespace, color-literal
+                | "PIXEL", whitespace, expression, whitespace, expression
+                | "LINE", whitespace, expression, whitespace, expression, whitespace,
+                  expression, whitespace, expression
+                | "RECT", whitespace, expression, whitespace, expression, whitespace,
+                  expression, whitespace, expression
+                | "OUTLINE", whitespace, expression, whitespace, expression, whitespace,
+                  expression, whitespace, expression
+                | "CIRCLE", whitespace, expression, whitespace, expression, whitespace, expression
+                | "ERASE", whitespace, expression, whitespace, expression
+                | "FILL"
+                | "CLEAR" ;
+
+## Expressions
+expression      = logical-or ;
+logical-or      = logical-and, { whitespace, "OR", whitespace, logical-and } ;
+logical-and     = equality, { whitespace, "AND", whitespace, equality } ;
+equality        = comparison, { whitespace, ("==" | "!="), whitespace, comparison } ;
+comparison      = range-expression, { whitespace, ("<" | "<=" | ">" | ">="), whitespace, range-expression } ;
+range-expression= additive, [ whitespace, "..", whitespace, additive ] ;
+additive        = multiplicative, { whitespace, ("+" | "-"), whitespace, multiplicative } ;
+multiplicative  = unary, { whitespace, ("*" | "/" | "%"), whitespace, unary } ;
+unary           = [ "-" | "NOT" ], primary ;
+primary         = integer | identifier | "(", expression, ")" | color-literal ;
+integer         = digit, { digit } ;
+color-literal   = "#", hex-digit, hex-digit, hex-digit, hex-digit, hex-digit, hex-digit ;
+identifier      = (letter | "_"), { letter | digit | "_" } ;
+
+## Lexical classes
+digit           = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+hex-digit       = digit | "A"…"F" | "a"…"f" ;
+letter          = "A"…"Z" | "a"…"z" ;
+whitespace      = " " | "\t" ;
+newline         = "\n" | "\r\n" ;
