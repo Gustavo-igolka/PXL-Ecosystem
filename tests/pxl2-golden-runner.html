@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PXL 2.0 regression baseline</title>
+<style>
+body{font:14px system-ui;background:#0b0e16;color:#eef2ff;margin:24px}button{padding:10px 14px;background:#465b9e;color:white;border:1px solid #8194e4;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#151c2b;padding:14px;border-radius:8px}small{color:#9aa8c0}
+</style></head><body>
+<h1>PXL 2.0 — baseline capture</h1>
+<p>Этот инструмент запускает фиксированный набор тестов через вынесенные модули парсера и рендерера, затем считает SHA-256 исходных RGBA-пикселей. Это кандидат на baseline; результаты нужно один раз сверить с сохранённой Legacy-версией.</p>
+<button id="run">Запустить тесты и вычислить SHA-256</button>
+<p id="status">Ожидание запуска.</p><pre id="output"></pre>
+<script type="module">
+import { parsePxl2 } from "../src/core/pxl2-parser.js";
+import { renderPxl2 } from "../src/core/pxl2-renderer.js";
+
+const fixtures = [
+  {id:"basic-1x1",src:"CANVAS 1 1\nPIXEL 0 0"},
+  {id:"default-black",src:"CANVAS 2 1\nPIXEL 0 0"},
+  {id:"color",src:"CANVAS 2 1\nCOLOR #FF0000\nPIXEL 1 0"},
+  {id:"line",src:"CANVAS 5 5\nCOLOR #00FF00\nLINE 0 0 4 4"},
+  {id:"rect-inclusive",src:"CANVAS 4 4\nCOLOR #123456\nRECT 1 1 2 2"},
+  {id:"rect-reversed",src:"CANVAS 4 4\nCOLOR #123456\nRECT 3 3 1 1"},
+  {id:"outline",src:"CANVAS 5 5\nCOLOR #FFFFFF\nOUTLINE 1 1 3 3"},
+  {id:"circle-zero",src:"CANVAS 3 3\nCOLOR #FFFFFF\nCIRCLE 1 1 0"},
+  {id:"circle-three",src:"CANVAS 9 9\nCOLOR #FFFFFF\nCIRCLE 4 4 3"},
+  {id:"erase",src:"CANVAS 2 1\nCOLOR #FF0000\nFILL\nERASE 0 0"},
+  {id:"fill",src:"CANVAS 3 2\nCOLOR #ABCDEF\nFILL"},
+  {id:"clear-preserves-color",src:"CANVAS 2 2\nCOLOR #ABCDEF\nFILL\nCLEAR\nPIXEL 1 1"},
+  {id:"transparent",src:"CANVAS 3 3"},
+  {id:"overlap-order",src:"CANVAS 2 1\nCOLOR #FF0000\nFILL\nCOLOR #0000FF\nPIXEL 0 0"},
+  {id:"off-canvas-pixel",src:"CANVAS 2 2\nPIXEL -1 0\nPIXEL 2 1\nPIXEL 1 1"},
+  {id:"large-clipped-line",src:"CANVAS 8 8\nCOLOR #FFFFFF\nLINE -1000000 -1000000 1000000 1000000"},
+  {id:"markdown-fence",src:"\u0060\u0060\u0060pxl\nCANVAS 2 2\nPIXEL 1 1\n\u0060\u0060\u0060"},
+  {id:"hash-comment",src:"# comment\nCANVAS 2 2\n# another comment\nPIXEL 0 0"},
+  {id:"slash-comment",src:"// comment\nCANVAS 2 2\n// another\nPIXEL 0 0"},
+  {id:"error-missing-canvas",src:"PIXEL 0 0"},
+  {id:"error-invalid-arg",src:"CANVAS 2 2\nPIXEL 1.5 0"},
+  {id:"error-dimension",src:"CANVAS 513 2"},
+  {id:"error-hex",src:"CANVAS 2 2\nCOLOR #FFF"},
+  {id:"error-radius",src:"CANVAS 2 2\nCIRCLE 0 0 -1"},
+  {id:"error-unknown",src:"CANVAS 2 2\nWAT 1"},
+  {id:"error-command-limit",src:"CANVAS 1 1\n"+Array(5000).fill("CLEAR").join("\n")+"\nCLEAR"},
+  {id:"error-length-limit",src:" ".repeat(100001)}
+];
+
+const hex = bytes => [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");
+async function run(){
+  const output=[], canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+  for(const f of fixtures){
+    const parsed=parsePxl2(f.src);
+    if(parsed.error){output.push({id:f.id,error:parsed.error.code,line:parsed.error.line,message:parsed.error.message});continue;}
+    canvas.width=parsed.w;canvas.height=parsed.h;
+    renderPxl2(ctx,parsed);
+    const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    const digest=await crypto.subtle.digest("SHA-256",rgba);
+    output.push({id:f.id,width:canvas.width,height:canvas.height,rgbaBytes:rgba.length,sha256:hex(digest)});
+  }
+  const report={format:"PXL2-RGBA-GOLDEN-CANDIDATE-1",generatedAt:new Date().toISOString(),fixtureCount:fixtures.length,results:output};
+  document.getElementById("output").textContent=JSON.stringify(report,null,2);
+  document.getElementById("status").textContent="Готово: "+output.length+" сценариев. Скопируй JSON и передай разработчику для фиксации baseline.";
+}
+document.getElementById("run").addEventListener("click",()=>run().catch(e=>{document.getElementById("status").textContent="Ошибка: "+e.message;}));
+</script></body></html>
