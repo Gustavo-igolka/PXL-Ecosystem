@@ -1,6 +1,6 @@
 # PXL 2.0 Regression Test Plan
 
-Status: baseline checklist compiled from the PCS 2.0 implementation and previously reported manual tests. This is not yet an automated test harness.
+Status: checklist plus browser-based RGBA hash runner. Golden hashes are not committed yet; run `tests/pxl2-golden-runner.html` in GitHub Pages and verify the candidate report against the preserved Legacy app before freezing the manifest.
 
 The reference implementation is `legacy/pcs-2.0/pixel-command-studio.html`.
 
@@ -65,7 +65,7 @@ The project owner previously reported successful tests for:
 
 These are historical manual results, not a substitute for rerunning tests against each new engine build.
 
-## PXL 3.0 compatibility gate
+## Current capture tooling\n\n`tests/pxl2-golden-runner.html` runs 28 fixed valid/error fixtures through the extracted PXL 2.0 parser and renderer. For valid fixtures it hashes the raw RGBA pixel buffer with SHA-256; for invalid fixtures it records error code, line and message. The output is a candidate baseline, not yet an authoritative Legacy baseline.\n\n## PXL 3.0 compatibility gate
 
 Before a PXL 3.0 build is considered compatible:
 1. Run this complete suite against the legacy implementation.
