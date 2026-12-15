@@ -6,7 +6,7 @@ Status: working roadmap. Order may be refined after specification and tester rev
 
 - [x] Create the PXL-Ecosystem repository.
 - [x] Preserve the current PCS 2.0 implementation as a legacy reference.
-- [x] Record the observed PXL 2.0 command behavior and limits.
+- [x] Record the observed PXL 2.0 command behavior and limits.\n- [x] Add shared E001–E009 error-code registry.
 - [ ] Capture and commit PXL 2.0 RGBA golden outputs (runner and 28 fixtures prepared; baseline capture pending).
 - [x] Record initial PXL 3.0 language decisions and publish draft EBNF; review and freeze still pending.
 
