@@ -1,8 +1,10 @@
+import { createPxlError } from "./errors.js";
+
 // PXL 2.0 parser extracted from the Alpha application without changing its rules.
 // Keep this module as the compatibility implementation until golden tests are captured.
 const MAX_SCRIPT_LENGTH=100000,MAX_COMMANDS=5000;
 const FORBIDDEN_COMMANDS=new Set([]); // Список запретных команд будет добавлен отдельно.
-function makeError(code,line,message){return{code,line,message}}
+function makeError(code,line,message){return createPxlError(code,line,message)}
 export function parsePxl2(source){
   if(source.length>MAX_SCRIPT_LENGTH)return{error:makeError('E001',0,'Скрипт слишком большой. Максимум 100 000 символов.')};
   let lines=source.split(/\r?\n/),lineOffset=0;
