@@ -83,10 +83,9 @@ expression           = logical-or ;
 
 logical-or           = logical-and, { "OR", logical-and } ;
 logical-and          = logical-not, { "AND", logical-not } ;
-logical-not           = { "NOT" }, comparison ;
-
-comparison           = additive, [ comparison-operator, additive ] ;
-comparison-operator  = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+logical-not           = { "NOT" }, equality ;
+equality              = comparison, [ ("==" | "!="), comparison ] ;
+comparison            = additive, [ ("<" | "<=" | ">" | ">="), additive ] ;
 
 additive              = multiplicative, { ("+" | "-"), multiplicative } ;
 multiplicative        = unary, { ("*" | "/" | "%"), unary } ;
