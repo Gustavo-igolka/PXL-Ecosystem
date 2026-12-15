@@ -1,83 +1,134 @@
-# PXL 3.0 — EBNF grammar draft
+# PXL 3.0 — EBNF grammar proposal
 
-Status: draft for review. This file describes syntax only; semantic rules and unresolved points are listed in PXL-3.0-DRAFT.md. It is not yet implemented.
+Status: corrected proposal for independent audit. Not frozen and not implemented.
+
+This grammar describes the PXL 3.0 source body **after** the version selector has removed the first-line `VERSION 3.0` header. Version selection happens before lexing:
+- Exact first physical line `VERSION 3.0` selects PXL 3.0.
+- If absent, the source is sent to the unchanged PXL 2.0 path.
+- `VERSION 2.0` is not a supported explicit header in this milestone; it is not stripped from legacy source.
 
 ## Notation
+
 - `A = B ;` defines a production.
 - `[ X ]` means optional.
 - `{ X }` means zero or more repetitions.
-- `| ` means alternative.
-- Terminals are quoted.
-- Whitespace between tokens is insignificant except where it separates identifiers/numbers.
+- `|` means alternative.
+- Quoted strings are literal tokens.
+- Uppercase names such as `NEWLINE` are token types emitted by the lexer.
+- The lexer emits a synthetic final `NEWLINE` when a non-empty final source line has no line ending. Therefore every simple statement and block terminator has a newline token.
+- Spaces and tabs separate tokens but are otherwise insignificant. Newlines are significant.
 
-## File and declarations
-file            = version-line, newline, { trivia | declaration | executable } ;
-version-line    = "VERSION", whitespace, "3.0" ;
-trivia          = whitespace | newline | comment ;
-comment         = "//", { any-character-except-newline } ;
+## Program structure
 
-declaration     = variable-declaration | function-declaration ;
-variable-declaration
-                = "VAR", whitespace, identifier, [ whitespace, "=", whitespace, expression ] ;
-function-declaration
-                = "FUNC", whitespace, identifier, "(", [ parameter-list ], ")", newline,
-                  block, "END" ;
+program              = { NEWLINE | function-declaration | statement } EOF ;
 
-parameter-list  = identifier, { ",", [ whitespace ], identifier } ;
-block           = { statement | trivia } ;
+function-declaration = "FUNC", IDENTIFIER, "(", [ parameter-list ], ")", NEWLINE,
+                       block,
+                       "END", NEWLINE ;
+
+parameter-list       = IDENTIFIER, { ",", IDENTIFIER } ;
+
+block                = { NEWLINE | statement } ;
 
 ## Statements
-statement       = drawing-command
-                | assignment
-                | conditional
-                | counted-loop
-                | call-statement ;
 
-assignment      = identifier, whitespace, "=", whitespace, expression ;
-conditional     = "IF", whitespace, expression, [ whitespace, "THEN" ], newline,
-                  block,
-                  [ "ELSEIF", whitespace, expression, [ whitespace, "THEN" ], newline, block ],
-                  [ "ELSE", newline, block ],
-                  "END" ;
-counted-loop    = "FOR", whitespace, identifier, whitespace, "IN", whitespace,
-                  expression, whitespace, "..", whitespace, expression, newline,
-                  block, "END" ;
-call-statement  = "CALL", whitespace, identifier, "(", [ argument-list ], ")" ;
-argument-list   = expression, { ",", [ whitespace ], expression } ;
+statement             = simple-statement | conditional | counted-loop ;
 
-## Drawing commands (PXL 2.0 command forms retained)
-drawing-command = "CANVAS", whitespace, integer, whitespace, integer
-                | "COLOR", whitespace, color-literal
-                | "PIXEL", whitespace, expression, whitespace, expression
-                | "LINE", whitespace, expression, whitespace, expression, whitespace,
-                  expression, whitespace, expression
-                | "RECT", whitespace, expression, whitespace, expression, whitespace,
-                  expression, whitespace, expression
-                | "OUTLINE", whitespace, expression, whitespace, expression, whitespace,
-                  expression, whitespace, expression
-                | "CIRCLE", whitespace, expression, whitespace, expression, whitespace, expression
-                | "ERASE", whitespace, expression, whitespace, expression
-                | "FILL"
-                | "CLEAR" ;
+simple-statement      = variable-declaration
+                      | assignment
+                      | drawing-command
+                      | call-statement ;
+
+variable-declaration = "VAR", IDENTIFIER, "=", expression, NEWLINE ;
+
+assignment            = IDENTIFIER, "=", expression, NEWLINE ;
+
+call-statement        = "CALL", IDENTIFIER, "(", [ argument-list ], ")", NEWLINE ;
+
+argument-list         = expression, { ",", expression } ;
+
+conditional           = "IF", expression, "THEN", NEWLINE,
+                        block,
+                        { "ELSEIF", expression, "THEN", NEWLINE, block },
+                        [ "ELSE", NEWLINE, block ],
+                        "END", NEWLINE ;
+
+counted-loop          = "FOR", IDENTIFIER, "IN",
+                        expression, RANGE, expression, NEWLINE,
+                        block,
+                        "END", NEWLINE ;
+
+## Drawing commands
+
+All arguments are comma-separated in PXL 3.0. Drawing commands have no parentheses.
+
+drawing-command      = "CANVAS", expression, ",", expression, NEWLINE
+                     | "COLOR", expression, NEWLINE
+                     | "PIXEL", expression, ",", expression, NEWLINE
+                     | "LINE", expression, ",", expression, ",",
+                                expression, ",", expression, NEWLINE
+                     | "RECT", expression, ",", expression, ",",
+                                expression, ",", expression, NEWLINE
+                     | "OUTLINE", expression, ",", expression, ",",
+                                   expression, ",", expression, NEWLINE
+                     | "CIRCLE", expression, ",", expression, ",",
+                                  expression, NEWLINE
+                     | "ERASE", expression, ",", expression, NEWLINE
+                     | "FILL", NEWLINE
+                     | "CLEAR", NEWLINE ;
 
 ## Expressions
-expression      = logical-or ;
-logical-or      = logical-and, { whitespace, "OR", whitespace, logical-and } ;
-logical-and     = equality, { whitespace, "AND", whitespace, equality } ;
-equality        = comparison, { whitespace, ("==" | "!="), whitespace, comparison } ;
-comparison      = range-expression, { whitespace, ("<" | "<=" | ">" | ">="), whitespace, range-expression } ;
-range-expression= additive, [ whitespace, "..", whitespace, additive ] ;
-additive        = multiplicative, { whitespace, ("+" | "-"), whitespace, multiplicative } ;
-multiplicative  = unary, { whitespace, ("*" | "/" | "%"), whitespace, unary } ;
-unary           = [ "-" | "NOT" ], primary ;
-primary         = integer | identifier | "(", expression, ")" | color-literal ;
-integer         = digit, { digit } ;
-color-literal   = "#", hex-digit, hex-digit, hex-digit, hex-digit, hex-digit, hex-digit ;
-identifier      = (letter | "_"), { letter | digit | "_" } ;
 
-## Lexical classes
-digit           = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
-hex-digit       = digit | "A"…"F" | "a"…"f" ;
-letter          = "A"…"Z" | "a"…"z" ;
-whitespace      = " " | "\t" ;
-newline         = "\n" | "\r\n" ;
+expression           = logical-or ;
+
+logical-or           = logical-and, { "OR", logical-and } ;
+logical-and          = logical-not, { "AND", logical-not } ;
+logical-not           = { "NOT" }, comparison ;
+
+comparison           = additive, [ comparison-operator, additive ] ;
+comparison-operator  = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+
+additive              = multiplicative, { ("+" | "-"), multiplicative } ;
+multiplicative        = unary, { ("*" | "/" | "%"), unary } ;
+unary                 = { "-" }, primary ;
+
+primary               = INTEGER
+                      | COLOR_LITERAL
+                      | IDENTIFIER
+                      | "(", expression, ")" ;
+
+## Lexical rules
+
+- Keywords and drawing commands are uppercase and case-sensitive.
+- Identifiers match `[a-z_][a-z0-9_]*` (ASCII only).
+- Integer literals are unsigned decimal digit sequences; unary minus supplies negative values. Leading zeroes are allowed and do not imply octal notation.
+- Color literals match `#[0-9A-Fa-f]{6}`.
+- `RANGE` is the two-character token `..`. It is reserved for the `FOR` header in this milestone and is not an expression operator.
+- The lexer uses longest-match rules for `<=`, `>=`, `==`, `!=`, and `..`.
+- `//` begins a comment that continues to, but does not consume, the next newline.
+- `#RRGGBB` is a color literal, never a comment. A line beginning with `#` that is not a valid color literal is a lexical error.
+- The lexer emits `NEWLINE` for each physical line ending and one synthetic final `NEWLINE` when needed.
+- End of input is the `EOF` token.
+
+## Semantic contract attached to this grammar
+
+- Function declarations are allowed only at program top level and are collected before execution. Nested function declarations are syntax errors.
+- `VAR` is allowed at top level and inside blocks. A declaration requires an initializer.
+- Top-level variables belong to the global scope. Function bodies, IF/ELSEIF/ELSE branches and FOR bodies have lexical scopes. A variable is visible only in its scope and nested scopes.
+- Shadowing is forbidden: a declaration cannot reuse a name already declared in any enclosing active lexical scope. Duplicate declarations in one scope are also errors.
+- Function parameters are local to the function body; duplicate parameter names are errors. Function and variable names occupy separate namespaces.
+- Functions are procedures in this milestone: no return values, `RETURN`, closures or recursion. Calls use `CALL name(...)` as standalone statements.
+- Function names are collected before execution, but global variables are initialized in source execution order. Calling a function that reads a not-yet-initialized global variable is a runtime undefined-variable error.
+- FOR bounds are integer expressions evaluated once, before the first iteration. The range is inclusive and ascending; if start is greater than end, the body executes zero times. The loop variable is local to the loop and read-only.
+- Arithmetic is integer-only. Division truncates toward zero; remainder has the sign of the dividend. Division by zero and values outside the JavaScript safe-integer range are errors.
+- `AND`, `OR` and `NOT` operate on integers; zero is false and nonzero is true. `AND` and `OR` short-circuit and return integer 0 or 1.
+- Equality/inequality compare two values of the same type. Ordered comparisons require integers. Arithmetic and logical operators require integers.
+- `IF` conditions require an integer. `COLOR` requires a color value. `CANVAS` dimensions and drawing coordinates/radii require integers.
+- `CANVAS` must be the first executed graphics command and may execute only once. Variable declarations and function declarations do not count as graphics commands. Any drawing/state command before CANVAS is a runtime error.
+- Canvas dimensions retain the PXL 2.0 limit of 1–512 pixels per side. The existing PXL 2.0 drawing semantics remain the reference for shared drawing commands wherever applicable.
+- The initial execution budget is 100,000 ticks. One tick is charged for each executed statement, each evaluated expression node, each FOR iteration, and each function invocation. The same execution event is charged only once per category; the budget is shared by the complete program run.
+- Initial structural limits: 10 nested control blocks, 50 expression nesting levels, 100 active function calls, 500 simultaneously active variable bindings and 200 declared functions.
+
+## Explicit exclusions from this grammar
+
+No `WHILE`, `BREAK`, `CONTINUE`, `RETURN`, recursion, closures, arrays, objects, imports, general range expressions, or expression-level function calls. Animation, layers, palettes and symmetry have separate later specifications.
