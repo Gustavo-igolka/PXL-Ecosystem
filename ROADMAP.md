@@ -7,13 +7,13 @@ Status: working roadmap. Order may be refined after specification and tester rev
 - [x] Create the PXL-Ecosystem repository.
 - [x] Preserve the current PCS 2.0 implementation as a legacy reference.
 - [x] Record the observed PXL 2.0 command behavior and limits.
-- [ ] Build a complete PXL 2.0 regression test suite.
-- [ ] Finalize the PXL 3.0 grammar and semantic specification.
+- [ ] Capture and commit PXL 2.0 RGBA golden outputs (runner and 28 fixtures prepared; baseline capture pending).
+- [x] Record initial PXL 3.0 language decisions and publish draft EBNF; review and freeze still pending.
 
 ## PXL 3.0 engine
 
-1. Lexer, parser, AST and source-aware diagnostics.
-2. PXL 2.0 compatibility mode and regression suite.
+1. [x] Extract the PXL 2.0 parser into `src/core/pxl2-parser.js` without changing its parsing rules.\n2. Lexer, parser, AST and source-aware diagnostics.
+3. PXL 2.0 compatibility mode and regression suite.
 3. Variables, types and expressions.
 4. Conditions and bounded loops.
 5. Runtime instruction budget and resource guards.
