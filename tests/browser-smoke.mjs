@@ -190,6 +190,16 @@ try {
   await alpha2Canvas.evaluate(el => { el.style.width = "320px"; el.style.height = "320px"; });
   const alpha2Box = await alpha2Canvas.boundingBox();
   await page.mouse.click(alpha2Box.x + 45, alpha2Box.y + 55);
+  assert.match(await page.locator("#projectState").innerText(), /Не сохранено/);
+  page.once("dialog", dialog => dialog.accept());
+  const alpha2SavePromise = page.waitForEvent("download");
+  await page.locator("#saveProject").click();
+  const alpha2Download = await alpha2SavePromise;
+  const alpha2SavedPath = await alpha2Download.path();
+  const alpha2SavedProject = JSON.parse(await fs.promises.readFile(alpha2SavedPath, "utf8"));
+  assert.match(alpha2SavedProject.source, /VERSION 3\\.0/);
+  assert.equal(await page.locator("#code").inputValue(), alpha2SavedProject.source, "manual save must confirm before replacing authored code");
+  assert.match(await page.locator("#projectState").innerText(), /Сохранено/);
   const authoredCode = await page.locator("#code").inputValue();
   await page.locator("#codeModeBtn").click();
   assert.equal(await page.locator("#code").inputValue(), authoredCode, "switching to code mode must preserve authored source");
