@@ -29,7 +29,7 @@ The version selector runs before lexing:
 | `src/core/pxl2-parser.js` | Frozen PXL 2.0 compatibility parser. Do not change its behavior. |
 | `src/core/pxl3-lexer.js` | PXL 3.0 tokenization with source offsets, line and column. |
 | `src/core/pxl3-parser.js` | Recursive-descent parser and AST construction. |
-| `src/core/pxl3-semantic.js` | Static declarations, lexical scopes, type inference/checking, procedure validation, recursion detection and structural limits. |
+| `src/core/pxl3-semantic.js` | Static declarations, lexical scopes, type inference/checking, procedure validation, recursion detection and structural limits. |\n| `src/core/pxl3-runtime.js` | Bounded AST execution, lexical environments, procedure calls, expression evaluation and RGBA drawing. |
 | `src/core/pxl2-renderer.js` | Existing PXL 2.0 rasterization reference. |
 | `src/core/errors.js` | Stable shared error catalogue, including E024. |
 
@@ -60,7 +60,7 @@ Semantic diagnostics currently use phase-local codes `SEM001`–`SEM014`; stable
 
 ## Runtime
 
-The initial runtime is an AST-walker. Runtime state is explicit and includes:
+The initial runtime is implemented as an AST-walker in `src/core/pxl3-runtime.js`. Its public entry point is `executePxl3(ast, options)`; successful runs return width, height and a top-left-origin RGBA `Uint8ClampedArray`. Runtime state is explicit and includes:
 
 - variable environment and lexical scopes;
 - function declarations and call stack;
@@ -78,9 +78,9 @@ The frozen initial safety contract specifies:
 - maximum 200 function declarations;
 - canvas dimensions from 1 through 512 pixels per side.
 
-A single centralized tick-charging function must enforce the budget. A single execution event must not be charged twice in the same category.
+A single centralized tick-charging function enforces the budget. Statement execution, expression evaluation and loop iterations consume ticks; drawing rasterization is separately bounded by the 512×512 canvas and primitive-specific clipping. A single execution event must not be charged twice in the same category.
 
-## Drawing API and rasterizer
+The runtime supports variables, assignments, IF/ELSEIF/ELSE, inclusive ascending FOR loops, procedure calls, integer/color expressions, short-circuit logic and the initial drawing command set. Runtime diagnostics use phase-local `RUNxxx` identifiers pending public error-number allocation.\n\n## Drawing API and rasterizer
 
 Language constructs call a narrow drawing API. Rasterization remains separate from parsing and execution so the same renderer can be reused by PCS, tests and PXLPNG. Shared drawing commands must preserve the established PXL 2.0 drawing semantics wherever applicable.
 
