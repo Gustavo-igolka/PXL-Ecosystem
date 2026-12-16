@@ -168,6 +168,47 @@ try {
   assert.equal(hasHorizontalOverflow, false, "PCS header and workspace must fit a narrow mobile viewport");
   console.log("PASS pcs-3.0-alpha.html — project controls fit a mobile viewport");
 
+  await page.setViewportSize({ width: 1440, height: 900 });
+  failures.length = 0;
+  await page.goto("http://127.0.0.1:4173/apps/pcs-3.0-alpha2.html", { waitUntil: "load" });
+  await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
+  assert.equal(await page.locator("#workspace").getAttribute("data-mode"), "split");
+  assert.equal(await page.locator("#preview").evaluate(el => el.width), 32);
+  assert.equal(failures.length, 0, "PCS Alpha 2 page errors: " + failures.join("; "));
+  console.log("PASS pcs-3.0-alpha2.html — initial shared workspace and PXL 3.0 render");
+
+  for (const theme of ["stock", "dark", "light", "minimal", "pxl"]) {
+    await page.locator("#themeSelect").selectOption(theme);
+    assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+  }
+  console.log("PASS pcs-3.0-alpha2.html — all five appearance choices apply");
+
+  await page.locator("#manualModeBtn").click();
+  const alpha2Canvas = page.locator("#preview");
+  await alpha2Canvas.evaluate(el => { el.style.width = "320px"; el.style.height = "320px"; });
+  const alpha2Box = await alpha2Canvas.boundingBox();
+  await page.mouse.click(alpha2Box.x + 45, alpha2Box.y + 55);
+  const authoredCode = await page.locator("#code").inputValue();
+  await page.locator("#codeModeBtn").click();
+  assert.equal(await page.locator("#code").inputValue(), authoredCode, "switching to code mode must preserve authored source");
+  await page.locator("#modeSplit").click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#manualConvert").click();
+  await page.waitForFunction(() => /Рисунок преобразован в PXL 3.0/.test(document.getElementById("status")?.textContent || ""));
+  assert.match(await page.locator("#code").inputValue(), /VERSION 3\\.0/);
+  console.log("PASS pcs-3.0-alpha2.html — mode switching preserves code and conversion requires confirmation");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#codeModeBtn").click();
+  assert.equal(await page.locator("#codePanel").evaluate(el => getComputedStyle(el).display !== "none"), true);
+  assert.equal(await page.locator(".stage").evaluate(el => getComputedStyle(el).display), "none");
+  await page.locator("#manualModeBtn").click();
+  assert.equal(await page.locator(".stage").evaluate(el => getComputedStyle(el).display !== "none"), true);
+  assert.equal(await page.locator("#codePanel").evaluate(el => getComputedStyle(el).display), "none");
+  const alpha2Overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(alpha2Overflow, false, "Alpha 2 tabs must fit a narrow mobile viewport");
+  console.log("PASS pcs-3.0-alpha2.html — mobile code/canvas tabs fit without horizontal overflow");
+
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
