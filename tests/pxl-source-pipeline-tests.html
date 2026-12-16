@@ -14,7 +14,7 @@ const cases=[
  ["explicit VERSION 2.0 returns E024", "VERSION 2.0\nCANVAS 4 4", r=>r.error?.code==="E024"&&r.error.line===1],
  ["PXL 3 lexical errors are surfaced", "VERSION 3.0\nPIXEL 1, !", r=>r.version==="3.0"&&r.error?.phase==="lexer"],
  ["PXL 3 syntax errors are surfaced", "VERSION 3.0\nPIXEL 1 2", r=>r.version==="3.0"&&r.error?.phase==="parser"],
- ["PXL 2 syntax remains legacy", "CANVAS 4, 4", r=>r.version==="2.0"&&r.error?.code==="E003"]
+ ["PXL 2 syntax remains legacy", "CANVAS 4 4\nPIXEL 1 2 3", r=>r.version==="2.0"&&r.error?.code==="E003"]
 ];
 const lines=[];let passed=0;
 for(const [name,source,check] of cases){const result=parsePxlSource(source);const ok=check(result);if(ok)passed++;lines.push((ok?"PASS ":"FAIL ")+name+(ok?"":" — "+JSON.stringify(result.error||result.program)));}
