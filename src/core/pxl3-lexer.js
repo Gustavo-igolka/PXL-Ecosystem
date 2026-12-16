@@ -74,9 +74,9 @@ export function lexPxl3(source) {
     });
   };
 
-  const fail = message => ({
+  const fail = (message, errorLine = line, errorColumn = column, errorOffset = offset) => ({
     tokens: null,
-    error: lexerError(message, line, column, offset)
+    error: lexerError(message, errorLine, errorColumn, errorOffset)
   });
 
   while (offset < source.length) {
@@ -151,7 +151,12 @@ export function lexPxl3(source) {
       } else if (/^[a-z_][a-z0-9_]*$/.test(raw)) {
         addToken("IDENTIFIER", raw, raw, start, tokenLine, tokenColumn);
       } else {
-        return fail("Неизвестное слово или неверный регистр. Ключевые слова пишутся ЗАГЛАВНЫМИ, имена переменных — строчными.");
+        return fail(
+          "Неизвестное слово или неверный регистр. Ключевые слова пишутся ЗАГЛАВНЫМИ, имена переменных — строчными.",
+          tokenLine,
+          tokenColumn,
+          start
+        );
       }
       continue;
     }
