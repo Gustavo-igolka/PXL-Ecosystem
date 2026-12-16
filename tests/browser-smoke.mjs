@@ -118,7 +118,43 @@ try {
   assert.match(generatedSource, /PIXEL 4, 5/);
   assert.match(generatedSource, /RECT 1, 1, 3, 1/);
   assert.match(generatedSource, /RECT 6, 6, 7, 7/);
+
   console.log("PASS pcs-3.0-alpha.html — manual pixel converted to PXL 3.0");
+
+  const projectSource = "VERSION 3.0\nCANVAS 3, 2\nCOLOR #00AAFF\nPIXEL 1, 1";
+  const projectFixture = {
+    format: "PXL-PROJECT",
+    formatVersion: 1,
+    metadata: {
+      name: "Browser roundtrip",
+      createdAt: "2026-12-16T00:00:00.000Z",
+      updatedAt: "2026-12-16T00:01:00.000Z"
+    },
+    source: projectSource
+  };
+  await page.locator("#projectFile").setInputFiles({
+    name: "browser-roundtrip.pxl",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(projectFixture), "utf8")
+  });
+  await page.waitForFunction(() => document.getElementById("code")?.value.includes("CANVAS 3, 2"));
+  assert.equal(await page.locator("#projectName").inputValue(), "Browser roundtrip");
+  await page.waitForFunction(() => /Проект «Browser roundtrip» открыт/.test(document.getElementById("status")?.textContent || ""));
+  assert.equal(await page.locator("#preview").evaluate(el => el.width), 3);
+  assert.equal(await page.locator("#preview").evaluate(el => el.height), 2);
+  console.log("PASS pcs-3.0-alpha.html — .pxl project opened and rendered");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#saveProject").click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "Browser roundtrip.pxl");
+  const downloadPath = await download.path();
+  const savedProject = JSON.parse(await fs.promises.readFile(downloadPath, "utf8"));
+  assert.equal(savedProject.format, "PXL-PROJECT");
+  assert.equal(savedProject.formatVersion, 1);
+  assert.equal(savedProject.source, projectSource);
+  assert.equal(savedProject.metadata.name, "Browser roundtrip");
+  console.log("PASS pcs-3.0-alpha.html — .pxl project saved with source and metadata");
 
 } finally {
   if (browser) await browser.close();
