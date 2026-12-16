@@ -221,7 +221,7 @@ class SemanticAnalyzer {
         if (scope.resolve(node.name)) {
           this.fail("SEM002", node, "Переменная '" + node.name + "' уже объявлена в этой или внешней области видимости.");
         }
-        const type = this.inferExpression(node.initializer, scope, 1);
+        const type = this.inferExpression(node.initializer, scope, 1).type;
         this.declare(scope, node.name, type, node);
         return;
       }
@@ -230,7 +230,7 @@ class SemanticAnalyzer {
         const symbol = scope.resolve(node.name);
         if (!symbol) this.fail("SEM001", node, "Переменная '" + node.name + "' не объявлена.");
         if (symbol.readonly) this.fail("SEM007", node, "Переменную цикла '" + node.name + "' нельзя изменять.");
-        const valueType = this.inferExpression(node.value, scope, 1);
+        const valueType = this.inferExpression(node.value, scope, 1).type;
         this.unify(symbol.type, valueType, node);
         return;
       }
@@ -247,7 +247,7 @@ class SemanticAnalyzer {
         const nextDepth = controlDepth + 1;
         if (nextDepth > 10) this.fail("SEM011", node);
         for (const branch of node.branches) {
-          this.requireType(this.inferExpression(branch.condition, scope, 1), TYPE_INT, branch.condition);
+          this.requireType(this.inferExpression(branch.condition, scope, 1).type, TYPE_INT, branch.condition);
           this.analyzeStatements(branch.body, new Scope(scope, "if-branch"), nextDepth);
         }
         if (node.elseBody) {
@@ -259,8 +259,8 @@ class SemanticAnalyzer {
       case "ForStatement": {
         const nextDepth = controlDepth + 1;
         if (nextDepth > 10) this.fail("SEM011", node);
-        this.requireType(this.inferExpression(node.start, scope, 1), TYPE_INT, node.start);
-        this.requireType(this.inferExpression(node.end, scope, 1), TYPE_INT, node.end);
+        this.requireType(this.inferExpression(node.start, scope, 1).type, TYPE_INT, node.start);
+        this.requireType(this.inferExpression(node.end, scope, 1).type, TYPE_INT, node.end);
         const loopScope = new Scope(scope, "for");
         this.declare(loopScope, node.variable, TYPE_INT, node, {
           readonly: true,
@@ -280,12 +280,12 @@ class SemanticAnalyzer {
     const args = node.arguments;
 
     if (command === "COLOR") {
-      this.requireType(this.inferExpression(args[0], scope, 1), TYPE_COLOR, args[0]);
+      this.requireType(this.inferExpression(args[0], scope, 1).type, TYPE_COLOR, args[0]);
       return;
     }
 
     for (const argument of args) {
-      this.requireType(this.inferExpression(argument, scope, 1), TYPE_INT, argument);
+      this.requireType(this.inferExpression(argument, scope, 1).type, TYPE_INT, argument);
     }
   }
 
@@ -300,7 +300,7 @@ class SemanticAnalyzer {
     }
 
     for (let i = 0; i < node.arguments.length; i += 1) {
-      const argumentType = this.inferExpression(node.arguments[i], scope, 1);
+      const argumentType = this.inferExpression(node.arguments[i], scope, 1).type;
       this.unify(fn.parameterTypes[i], argumentType, node.arguments[i]);
     }
 
