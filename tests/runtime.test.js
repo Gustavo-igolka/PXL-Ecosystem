@@ -198,3 +198,16 @@ test("runtime: OUTLINE clips visible edges without inventing canvas borders", ()
   assert.deepEqual(pixel(result, 0, 2), [0, 0, 0, 255]);
   assert.deepEqual(pixel(result, 1, 1), [0, 0, 0, 0]);
 });
+
+
+test("runtime: raster-work budget stops repeated full-canvas operations", () => {
+  const result = run("CANVAS 512, 512\\nFOR i IN 0..1\\nFILL\\nEND", { maxRasterWork: 300_000 });
+  assert.equal(result.error?.code, "RUN014");
+  assert.equal(result.pixels, null);
+});
+
+test("runtime: full-size maximum-radius circle stays within default raster-work budget", () => {
+  const result = run("CANVAS 512, 512\\nCIRCLE 256, 256, 512");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 256, 256), [0, 0, 0, 255]);
+});
