@@ -83,7 +83,7 @@ try {
   assert.equal(failures.length, 0, "PCS Alpha page errors: " + failures.join("; "));
   console.log("PASS pcs-3.0-alpha.html — default PXL 3.0 program executed");
 
-  await page.locator("#code").fill("CANVAS 2 2\\nPIXEL 1 1");
+  await page.locator("#code").fill("CANVAS 2 2\nPIXEL 1 1");
   await page.locator("#run").click();
   await page.waitForFunction(() => /PXL 2.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
   assert.equal(await page.locator("#preview").evaluate(el => el.width), 2);
