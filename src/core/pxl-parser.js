@@ -2,6 +2,7 @@ import { selectPxlVersion } from "./version-selector.js";
 import { parsePxl2 } from "./pxl2-parser.js";
 import { lexPxl3 } from "./pxl3-lexer.js";
 import { parsePxl3 } from "./pxl3-parser.js";
+import { analyzePxl3 } from "./pxl3-semantic.js";
 
 /**
  * Select and parse a PXL source file without executing it.
@@ -51,9 +52,19 @@ export function parsePxlSource(source) {
     };
   }
 
+  const semantic = analyzePxl3(parsed.ast);
+  if (semantic.error) {
+    return {
+      version: "3.0",
+      program: null,
+      tokens: lexical.tokens,
+      error: semantic.error
+    };
+  }
+
   return {
     version: "3.0",
-    program: parsed.ast,
+    program: semantic.ast,
     tokens: lexical.tokens,
     error: null
   };
