@@ -37,6 +37,8 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - Browser regression suites: 62/62 tests passed across lexer, parser, semantics, version selection and source pipeline.
 - PXL 2.0 compatibility: 27/27 golden fixtures passed.
 - PCS 3.0 Alpha: default PXL 3.0 program executed; no-header PXL 2.0 fallback preserved.
+- Manual editor: browser smoke test drew a pixel, generated PXL 3.0 source and executed the generated program successfully.
+- Latest CI run #81: all checks passed; 101/101 Node.js tests.
 
 ## Artistic language features
 
@@ -55,6 +57,9 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 
 ## Project format and editor
 
+- [x] Add manual pixel drawing mode to PCS Alpha (pencil, eraser, line, filled rectangle, outline and filled circle).
+- [x] Generate compact PXL 3.0 source from the RGBA raster, merging equal horizontal runs vertically into RECT commands.
+- [x] Verify generated PXL source reproduces the original RGBA bytes exactly.
 - [ ] Define the `.pxl` project format with source and metadata.
 - [ ] Open, save and validate versioned projects.
 - [ ] Add frame editing and timeline UI.
