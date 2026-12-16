@@ -1,0 +1,399 @@
+const DEFAULT_BUDGET = 100_000;
+const MAX_CALL_DEPTH = 100;
+const MAX_BINDINGS = 500;
+const MAX_CANVAS_SIDE = 512;
+
+class RuntimeFailure {
+  constructor(code, node, message) {
+    this.phase = "runtime";
+    this.code = code;
+    this.message = message;
+    this.line = node?.loc?.line ?? 1;
+    this.column = node?.loc?.column ?? 1;
+    this.offset = node?.loc?.start ?? 0;
+  }
+}
+
+class Environment {
+  constructor(parent = null) {
+    this.parent = parent;
+    this.values = new Map();
+  }
+  declare(name, value, node, runtime) {
+    if (this.resolve(name)) {
+      runtime.fail("RUN002", node, "Повторное объявление переменной '" + name + "'.");
+    }
+    this.values.set(name, value);
+    runtime.bindingCount += 1;
+    if (runtime.bindingCount > MAX_BINDINGS) {
+      runtime.fail("RUN006", node, "Превышено максимальное число активных переменных (500).");
+    }
+  }
+  resolve(name) {
+    for (let env = this; env; env = env.parent) {
+      if (env.values.has(name)) return env;
+    }
+    return null;
+  }
+  get(name, node, runtime) {
+    const env = this.resolve(name);
+    if (!env) runtime.fail("RUN001", node, "Переменная '" + name + "' не объявлена.");
+    return env.values.get(name);
+  }
+  set(name, value, node, runtime) {
+    const env = this.resolve(name);
+    if (!env) runtime.fail("RUN001", node, "Переменная '" + name + "' не объявлена.");
+    env.values.set(name, value);
+  }
+  dispose(runtime) {
+    runtime.bindingCount -= this.values.size;
+    this.values.clear();
+  }
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+class Pxl3Runtime {
+  constructor(ast, options = {}) {
+    this.ast = ast;
+    this.budget = options.maxTicks ?? DEFAULT_BUDGET;
+    this.ticks = 0;
+    this.bindingCount = 0;
+    this.global = new Environment();
+    this.procedures = new Map();
+    this.callDepth = 0;
+    this.canvas = null;
+    this.width = 0;
+    this.height = 0;
+    this.color = "#000000";
+  }
+
+  fail(code, node, message) {
+    throw new RuntimeFailure(code, node, message);
+  }
+
+  tick(node, amount = 1) {
+    this.ticks += amount;
+    if (this.ticks > this.budget) {
+      this.fail("RUN005", node, "Превышен лимит выполнения: " + this.budget + " тактов.");
+    }
+  }
+
+  requireCanvas(node) {
+    if (!this.canvas) {
+      this.fail("RUN003", node, "CANVAS должен быть первой выполненной графической командой.");
+    }
+  }
+
+  index(x, y) {
+    return (y * this.width + x) * 4;
+  }
+
+  putPixel(x, y, color = this.color) {
+    if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+    const i = this.index(x, y);
+    this.canvas[i] = parseInt(color.slice(1, 3), 16);
+    this.canvas[i + 1] = parseInt(color.slice(3, 5), 16);
+    this.canvas[i + 2] = parseInt(color.slice(5, 7), 16);
+    this.canvas[i + 3] = 255;
+  }
+
+  clearPixel(x, y) {
+    if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+    const i = this.index(x, y);
+    this.canvas[i] = this.canvas[i + 1] = this.canvas[i + 2] = this.canvas[i + 3] = 0;
+  }
+
+  clearAll() {
+    this.canvas.fill(0);
+  }
+
+  drawLine(x0, y0, x1, y1) {
+    const code = (x, y) =>
+      (x < 0 ? 1 : x >= this.width ? 2 : 0) |
+      (y < 0 ? 4 : y >= this.height ? 8 : 0);
+    let a = code(x0, y0);
+    let b = code(x1, y1);
+    while (true) {
+      if (!(a | b)) break;
+      if (a & b) return;
+      const outside = a || b;
+      let x, y;
+      if (outside & 8) {
+        y = this.height - 1;
+        x = x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+      } else if (outside & 4) {
+        y = 0;
+        x = x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+      } else if (outside & 2) {
+        x = this.width - 1;
+        y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+      } else {
+        x = 0;
+        y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+      }
+      x = Math.round(x);
+      y = Math.round(y);
+      if (outside === a) { x0 = x; y0 = y; a = code(x0, y0); }
+      else { x1 = x; y1 = y; b = code(x1, y1); }
+    }
+
+    x0 = clamp(x0, 0, this.width - 1);
+    y0 = clamp(y0, 0, this.height - 1);
+    x1 = clamp(x1, 0, this.width - 1);
+    y1 = clamp(y1, 0, this.height - 1);
+    const dx = Math.abs(x1 - x0);
+    const sx = x0 < x1 ? 1 : -1;
+    const dy = -Math.abs(y1 - y0);
+    const sy = y0 < y1 ? 1 : -1;
+    let error = dx + dy;
+    while (true) {
+      this.putPixel(x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const twice = 2 * error;
+      if (twice >= dy) { error += dy; x0 += sx; }
+      if (twice <= dx) { error += dx; y0 += sy; }
+    }
+  }
+
+  drawCommand(node, env) {
+    const cmd = node.command;
+    const args = node.arguments.map(arg => this.evaluate(arg, env));
+    if (cmd === "CANVAS") {
+      if (this.canvas) this.fail("RUN004", node, "CANVAS можно объявить только один раз.");
+      const [width, height] = args;
+      if (!Number.isInteger(width) || !Number.isInteger(height) ||
+          width < 1 || height < 1 || width > MAX_CANVAS_SIDE || height > MAX_CANVAS_SIDE) {
+        this.fail("RUN004", node, "Размер холста должен быть от 1 до 512.");
+      }
+      this.width = width;
+      this.height = height;
+      this.canvas = new Uint8ClampedArray(width * height * 4);
+      return;
+    }
+
+    this.requireCanvas(node);
+    switch (cmd) {
+      case "COLOR":
+        this.color = args[0];
+        break;
+      case "PIXEL":
+        this.putPixel(args[0], args[1]);
+        break;
+      case "LINE":
+        this.drawLine(args[0], args[1], args[2], args[3]);
+        break;
+      case "RECT": {
+        const x1 = clamp(Math.min(args[0], args[2]), 0, this.width - 1);
+        const y1 = clamp(Math.min(args[1], args[3]), 0, this.height - 1);
+        const x2 = clamp(Math.max(args[0], args[2]), 0, this.width - 1);
+        const y2 = clamp(Math.max(args[1], args[3]), 0, this.height - 1);
+        if (Math.max(args[0], args[2]) >= 0 && Math.max(args[1], args[3]) >= 0 &&
+            Math.min(args[0], args[2]) < this.width && Math.min(args[1], args[3]) < this.height) {
+          for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) this.putPixel(x, y);
+        }
+        break;
+      }
+      case "OUTLINE": {
+        const left = Math.min(args[0], args[2]);
+        const top = Math.min(args[1], args[3]);
+        const right = Math.max(args[0], args[2]);
+        const bottom = Math.max(args[1], args[3]);
+        for (let x = left; x <= right; x++) {
+          this.putPixel(x, top);
+          if (bottom !== top) this.putPixel(x, bottom);
+        }
+        for (let y = top + 1; y < bottom; y++) {
+          this.putPixel(left, y);
+          if (right !== left) this.putPixel(right, y);
+        }
+        break;
+      }
+      case "CIRCLE": {
+        const [cx, cy, radius] = args;
+        if (radius < 0 || radius > 512) this.fail("RUN007", node, "Радиус круга должен быть от 0 до 512.");
+        for (let y = -radius; y <= radius; y++) {
+          for (let x = -radius; x <= radius; x++) {
+            if (x * x + y * y <= radius * radius) this.putPixel(cx + x, cy + y);
+          }
+        }
+        break;
+      }
+      case "ERASE":
+        this.clearPixel(args[0], args[1]);
+        break;
+      case "FILL":
+        for (let y = 0; y < this.height; y++) {
+          for (let x = 0; x < this.width; x++) this.putPixel(x, y);
+        }
+        break;
+      case "CLEAR":
+        this.clearAll();
+        break;
+      default:
+        this.fail("RUN008", node, "Неизвестная графическая команда: " + cmd + ".");
+    }
+  }
+
+  evaluate(node, env, depth = 1) {
+    this.tick(node);
+    if (depth > 50) this.fail("RUN009", node, "Превышена глубина выражения (50).");
+    switch (node.type) {
+      case "IntegerLiteral": {
+        const value = Number(node.raw);
+        if (!Number.isSafeInteger(value)) this.fail("RUN010", node, "Целое число вне безопасного диапазона.");
+        return value;
+      }
+      case "ColorLiteral": return node.value;
+      case "Identifier": return env.get(node.name, node, this);
+      case "ParenthesizedExpression": return this.evaluate(node.expression, env, depth + 1);
+      case "UnaryExpression": {
+        const value = this.evaluate(node.argument, env, depth + 1);
+        if (node.operator === "MINUS") return -value;
+        if (node.operator === "NOT") return value === 0 ? 1 : 0;
+        this.fail("RUN008", node, "Неизвестный унарный оператор.");
+        break;
+      }
+      case "BinaryExpression": {
+        const left = this.evaluate(node.left, env, depth + 1);
+        if (node.operator === "AND" && left === 0) return 0;
+        if (node.operator === "OR" && left !== 0) return 1;
+        const right = this.evaluate(node.right, env, depth + 1);
+        switch (node.operator) {
+          case "PLUS": return left + right;
+          case "MINUS": return left - right;
+          case "STAR": return left * right;
+          case "SLASH": return Math.trunc(left / right);
+          case "PERCENT": return left % right;
+          case "EQ": return left === right ? 1 : 0;
+          case "NE": return left !== right ? 1 : 0;
+          case "LT": return left < right ? 1 : 0;
+          case "LTE": return left <= right ? 1 : 0;
+          case "GT": return left > right ? 1 : 0;
+          case "GTE": return left >= right ? 1 : 0;
+          case "AND": return left !== 0 && right !== 0 ? 1 : 0;
+          case "OR": return left !== 0 || right !== 0 ? 1 : 0;
+          default: this.fail("RUN008", node, "Неизвестный бинарный оператор.");
+        }
+        break;
+      }
+      default:
+        this.fail("RUN008", node, "Неизвестный тип выражения AST: " + node.type + ".");
+    }
+  }
+
+  executeStatements(statements, env) {
+    for (const node of statements) {
+      this.tick(node);
+      switch (node.type) {
+        case "VariableDeclaration": {
+          const value = this.evaluate(node.initializer, env);
+          env.declare(node.name, value, node, this);
+          break;
+        }
+        case "Assignment":
+          env.set(node.name, this.evaluate(node.value, env), node, this);
+          break;
+        case "DrawingCommand":
+          this.drawCommand(node, env);
+          break;
+        case "CallStatement":
+          this.callProcedure(node, env);
+          break;
+        case "IfStatement": {
+          let selected = null;
+          for (const branch of node.branches) {
+            if (this.evaluate(branch.condition, env) !== 0) {
+              selected = branch.body;
+              break;
+            }
+          }
+          if (selected) {
+            const branchEnv = new Environment(env);
+            try { this.executeStatements(selected, branchEnv); }
+            finally { branchEnv.dispose(this); }
+          } else if (node.elseBody) {
+            const branchEnv = new Environment(env);
+            try { this.executeStatements(node.elseBody, branchEnv); }
+            finally { branchEnv.dispose(this); }
+          }
+          break;
+        }
+        case "ForStatement": {
+          const start = this.evaluate(node.start, env);
+          const end = this.evaluate(node.end, env);
+          const loopEnv = new Environment(env);
+          loopEnv.declare(node.variable, start, node, this);
+          try {
+            for (let value = start; value <= end; value += 1) {
+              this.tick(node);
+              loopEnv.set(node.variable, value, node, this);
+              this.executeStatements(node.body, loopEnv);
+              if (value === end) break;
+            }
+          } finally {
+            loopEnv.dispose(this);
+          }
+          break;
+        }
+        default:
+          this.fail("RUN008", node, "Неизвестный тип инструкции AST: " + node.type + ".");
+      }
+    }
+  }
+
+  callProcedure(node, callerEnv) {
+    const fn = this.procedures.get(node.name);
+    if (!fn) this.fail("RUN011", node, "Процедура '" + node.name + "' не найдена.");
+    if (this.callDepth >= MAX_CALL_DEPTH) {
+      this.fail("RUN012", node, "Превышена глубина стека процедур (100).");
+    }
+    const args = node.arguments.map(arg => this.evaluate(arg, callerEnv));
+    this.callDepth += 1;
+    const local = new Environment(this.global);
+    try {
+      fn.parameters.forEach((name, index) => local.declare(name, args[index], node, this));
+      this.executeStatements(fn.body, local);
+    } finally {
+      local.dispose(this);
+      this.callDepth -= 1;
+    }
+  }
+
+  run() {
+    try {
+      if (!this.ast || this.ast.type !== "Program" || !Array.isArray(this.ast.body)) {
+        this.fail("RUN008", null, "Runtime получил некорректное AST.");
+      }
+      for (const node of this.ast.body) {
+        if (node.type === "FunctionDeclaration") this.procedures.set(node.name, node);
+      }
+      this.executeStatements(this.ast.body.filter(node => node.type !== "FunctionDeclaration"), this.global);
+      if (!this.canvas) this.fail("RUN003", null, "В программе отсутствует команда CANVAS.");
+      return {
+        width: this.width,
+        height: this.height,
+        pixels: this.canvas,
+        ticks: this.ticks,
+        error: null
+      };
+    } catch (error) {
+      if (error instanceof RuntimeFailure) {
+        return { width: this.width, height: this.height, pixels: null, ticks: this.ticks, error };
+      }
+      throw error;
+    } finally {
+      // Global bindings are retained only for the lifetime of this runtime instance.
+    }
+  }
+}
+
+/**
+ * Execute a semantically valid PXL 3.0 AST.
+ * Returns a top-left-origin RGBA Uint8ClampedArray on success.
+ */
+export function executePxl3(ast, options = {}) {
+  return new Pxl3Runtime(ast, options).run();
+}
