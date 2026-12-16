@@ -27,20 +27,20 @@ export function generatePxl3Source(width, height, rgba) {
         continue;
       }
 
-      const color = "#" +
+      const color = ("#" +
         Number(rgba[offset]).toString(16).padStart(2, "0") +
         Number(rgba[offset + 1]).toString(16).padStart(2, "0") +
-        Number(rgba[offset + 2]).toString(16).padStart(2, "0");
+        Number(rgba[offset + 2]).toString(16).padStart(2, "0")).toUpperCase();
       const x1 = x;
       x += 1;
 
       while (x < width) {
         const nextOffset = (y * width + x) * 4;
         if (rgba[nextOffset + 3] === 0) break;
-        const nextColor = "#" +
+        const nextColor = ("#" +
           Number(rgba[nextOffset]).toString(16).padStart(2, "0") +
           Number(rgba[nextOffset + 1]).toString(16).padStart(2, "0") +
-          Number(rgba[nextOffset + 2]).toString(16).padStart(2, "0");
+          Number(rgba[nextOffset + 2]).toString(16).padStart(2, "0")).toUpperCase();
         if (nextColor !== color) break;
         x += 1;
       }
