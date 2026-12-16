@@ -221,7 +221,7 @@ test("runtime: LINE clips safe-integer extreme coordinates", () => {
 
 
 test("runtime: LINE clips extreme anti-diagonal coordinates exactly", () => {
-  const result = run("CANVAS 3, 3\nLINE -9007199254740991, 9007199254740991, 9007199254740991, -9007199254740991");
+  const result = run("CANVAS 3, 3\nLINE -9007199254740989, 9007199254740991, 9007199254740991, -9007199254740989");
   assert.equal(result.error, null);
   for (let i = 0; i < 3; i++) assert.deepEqual(pixel(result, i, 2 - i), [0, 0, 0, 255]);
 });
