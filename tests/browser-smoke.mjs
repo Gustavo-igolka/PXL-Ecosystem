@@ -75,6 +75,21 @@ try {
   assert.equal(report.failed, 0);
   assert.equal(failures.length, 0, "legacy browser errors: " + failures.join("; "));
   console.log("PASS pxl2-legacy-compatibility-check.html — 27/27 fixtures");
+  failures.length = 0;
+  await page.goto("http://127.0.0.1:4173/apps/pcs-3.0-alpha.html", { waitUntil: "load" });
+  await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
+  assert.equal(await page.locator("#preview").evaluate(el => el.width), 32);
+  assert.equal(await page.locator("#preview").evaluate(el => el.height), 32);
+  assert.equal(failures.length, 0, "PCS Alpha page errors: " + failures.join("; "));
+  console.log("PASS pcs-3.0-alpha.html — default PXL 3.0 program executed");
+
+  await page.locator("#code").fill("CANVAS 2 2\\nPIXEL 1 1");
+  await page.locator("#run").click();
+  await page.waitForFunction(() => /PXL 2.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
+  assert.equal(await page.locator("#preview").evaluate(el => el.width), 2);
+  assert.equal(await page.locator("#preview").evaluate(el => el.height), 2);
+  console.log("PASS pcs-3.0-alpha.html — PXL 2.0 fallback preserved");
+
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
