@@ -218,3 +218,16 @@ test("runtime: LINE clips safe-integer extreme coordinates", () => {
   assert.equal(result.error, null);
   for (let i = 0; i < 3; i++) assert.deepEqual(pixel(result, i, i), [0, 0, 0, 255]);
 });
+
+
+test("runtime: LINE clips extreme anti-diagonal coordinates exactly", () => {
+  const result = run("CANVAS 3, 3\\nLINE -9007199254740991, 9007199254740991, 9007199254740991, -9007199254740991");
+  assert.equal(result.error, null);
+  for (let i = 0; i < 3; i++) assert.deepEqual(pixel(result, i, 2 - i), [0, 0, 0, 255]);
+});
+
+test("runtime: LINE clips extreme shallow coordinates without precision loss", () => {
+  const result = run("CANVAS 3, 3\\nLINE -9007199254740991, 0, 9007199254740991, 2");
+  assert.equal(result.error, null);
+  for (let x = 0; x < 3; x++) assert.deepEqual(pixel(result, x, 1), [0, 0, 0, 255]);
+});
