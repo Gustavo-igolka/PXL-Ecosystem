@@ -115,6 +115,13 @@ test("runtime: full-size FILL is charged as one command, not per pixel", () => {
   assert.deepEqual(pixel(result, 511, 511), [0, 0, 0, 255]);
 });
 
+test("runtime: full-size CLEAR is charged as one command, not per pixel", () => {
+  const result = run("CANVAS 512, 512\\nFILL\\nCLEAR");
+  assert.equal(result.error, null);
+  assert.equal(result.ticks, 5);
+  assert.deepEqual(pixel(result, 511, 511), [0, 0, 0, 0]);
+});
+
 test("runtime: procedure invocation has its own execution tick", () => {
   const result = run("CANVAS 1, 1\nCALL paint()\nFUNC paint()\nPIXEL 0, 0\nEND");
   assert.equal(result.error, null);
