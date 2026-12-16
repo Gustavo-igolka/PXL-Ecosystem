@@ -60,6 +60,12 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - [x] Add manual pixel drawing mode to PCS Alpha (pencil, eraser, line, filled rectangle, outline and filled circle).
 - [x] Generate compact PXL 3.0 source from the RGBA raster, merging equal horizontal runs vertically into RECT commands.
 - [x] Verify generated PXL source reproduces the original RGBA bytes exactly.
+- [ ] Visually redesign the PCS studio UI for a polished, cohesive and comfortable workflow.
+  - [ ] Rework the overall layout and visual hierarchy of the code editor, manual drawing tools and canvas preview.
+  - [ ] Improve toolbars, buttons, panels, spacing, typography, icons and interaction states.
+  - [ ] Make the workspace responsive and practical on both desktop and smaller screens.
+  - [ ] Keep code editing and manual drawing easy to switch between without losing clarity or usability.
+  - [ ] Preserve pixel-art canvas scaling and clear visual feedback for the active tool, color and current mode.
 - [ ] Define the `.pxl` project format with source and metadata.
 - [ ] Open, save and validate versioned projects.
 - [ ] Add frame editing and timeline UI.
