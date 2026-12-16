@@ -12,7 +12,11 @@ export const PXL_ERRORS = Object.freeze({
   E006: { title: "Circle radius out of range", defaultMessage: "Радиус должен быть от 0 до 512." },
   E007: { title: "Command limit exceeded", defaultMessage: "Превышен лимит: максимум 5000 команд." },
   E008: { title: "Forbidden command", defaultMessage: "Использована запретная команда." },
-  E009: { title: "Unknown command", defaultMessage: "Неизвестная команда." }
+  E009: { title: "Unknown command", defaultMessage: "Неизвестная команда." },
+  E024: {
+    title: "Unsupported explicit PXL 2.0 header",
+    defaultMessage: "Явная директива VERSION 2.0 не поддерживается. Удалите строку VERSION 2.0 для запуска в режиме совместимости или укажите VERSION 3.0."
+  }
 });
 
 export function createPxlError(code, line = 0, message) {
