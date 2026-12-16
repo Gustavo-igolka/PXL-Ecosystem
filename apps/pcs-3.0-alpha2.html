@@ -344,7 +344,7 @@ function execute(){
       status(msg,true);$('result').textContent=msg;return false;
     }
     canvas.width=result.width;canvas.height=result.height;
-    manualPixels=null;
+    manualPixels=manualMode?new Uint8ClampedArray(result.pixels):null;
     ctx.putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
     $('dimensions').textContent=result.width+' × '+result.height+' px · PXL 3.0 · прозрачный фон';
     $('result').textContent='PXL 3.0 выполнен · '+result.ticks+' тактов Runtime';
@@ -352,8 +352,8 @@ function execute(){
   }
   const r=parsed.program;
   canvas.width=r.w;canvas.height=r.h;
-  manualPixels=null;
   renderPxl2(ctx,r);
+  manualPixels=manualMode?new Uint8ClampedArray(ctx.getImageData(0,0,r.w,r.h).data):null;
   $('dimensions').textContent=r.w+' × '+r.h+' px · PXL 2.0 compatibility · прозрачный фон';
   $('result').textContent='PXL 2.0 · команд рисования: '+r.ops.length+' (всего команд: '+r.commandCount+')';
   status('PXL 2.0 выполнен. Ошибок нет.');return true;
