@@ -113,6 +113,16 @@ let manualStart=null;
 let manualLast=null;
 let manualSnapshot=null;
 let projectCreatedAt=new Date().toISOString();
+let projectDirty=false;
+function updateProjectState(){
+  const mode=$("workspace").dataset.mode;
+  const modeLabel=mode==="code"?"Режим: код":mode==="draw"?"Режим: рисунок":"Режим: совместно";
+  $("projectState").textContent=(projectDirty?"● Не сохранено":"Сохранено")+" · "+modeLabel;
+}
+function markProjectDirty(){projectDirty=true;updateProjectState()}
+function markProjectSaved(){projectDirty=false;updateProjectState()}
+code.addEventListener("input",markProjectDirty);
+$("projectName").addEventListener("input",markProjectDirty);
 
 function manualColorBytes(){
   const hex=$("manualColor").value;
@@ -178,6 +188,7 @@ function manualPointerDown(event){
   if(!manualMode)return;
   event.preventDefault();
   const point=manualPoint(event),tool=$("manualTool").value;
+  markProjectDirty();
   manualDrawing=true;manualStart=point;manualLast=point;
   manualSnapshot=manualPixels.slice();
   canvas.setPointerCapture?.(event.pointerId);
@@ -212,7 +223,7 @@ function setWorkspaceMode(mode){
   $("codeModeBtn").setAttribute("aria-pressed",String(mode==="code"));
   $("modeSplit").setAttribute("aria-pressed",String(mode==="split"));
   $("manualModeBtn").setAttribute("aria-pressed",String(mode==="draw"));
-  $("projectState").textContent=mode==="code"?"Режим: код":mode==="draw"?"Режим: рисунок":"Режим: совместно";
+  updateProjectState();
 }
 function enterManualMode(){
   manualMode=true;
@@ -246,17 +257,19 @@ function resizeManual(){
     status("Размер холста должен быть от 1 до 512 пикселей.",true);return;
   }
   resetManualCanvas(width,height);
+  markProjectDirty();
   status("Размер ручного холста изменён; создан пустой холст.");
 }
 function convertManualToPxl(){
   if(!manualPixels)return;
   const result=generatePxl3Source(canvas.width,canvas.height,manualPixels);
   if(result.error){status(result.error.message,true);$("result").textContent=result.error.message;return}
-  if(code.value.trim()){
+  if(code.value.trim()&&code.value!==result.source){
     const replace=window.confirm("Вставить сгенерированный рисунок вместо текущего PXL-кода? Текущий код будет заменён только после подтверждения.");
     if(!replace){status("Конвертация отменена. Авторский код сохранён.");return}
   }
   code.value=result.source;
+  markProjectDirty();
   manualMode=false;
   setWorkspaceMode("code");
   execute();
@@ -287,7 +300,7 @@ try{
   }
 }catch(error){}
 $("manualResize").onclick=resizeManual;
-$("manualClear").onclick=()=>{if(manualPixels){manualPixels.fill(0);renderManual();status("Ручной холст очищен.")}};
+$("manualClear").onclick=()=>{if(manualPixels){manualPixels.fill(0);renderManual();markProjectDirty();status("Ручной холст очищен.")}};
 $("manualConvert").onclick=convertManualToPxl;
 
 function status(msg,bad=false){$('status').textContent=msg;$('status').className='status '+(bad?'error':'ok')}
@@ -299,6 +312,11 @@ function saveProject(){
       const generated=generatePxl3Source(canvas.width,canvas.height,manualPixels);
       if(generated.error)throw new Error(generated.error.message);
       source=generated.source;
+      if(code.value.trim()&&source!==code.value){
+        const replace=window.confirm("Сохранить текущий ручной рисунок в .pxl вместо исходного кода? После подтверждения редактор кода тоже обновится.");
+        if(!replace){status("Сохранение отменено. Исходный код и рисунок сохранены в редакторе.");return}
+      }
+      code.value=source;
     }
     const serialized=serializePxlProject(source,{
       name,
@@ -312,6 +330,7 @@ function saveProject(){
     link.href=url;link.download=safeName+".pxl";
     document.body.appendChild(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+    markProjectSaved();
     status("Проект .pxl сохранён.");
   }catch(error){status(error.message||"Не удалось сохранить проект .pxl.",true)}
 }
@@ -323,6 +342,7 @@ async function openProjectFile(file){
     $("projectName").value=project.metadata.name;
     projectCreatedAt=project.metadata.createdAt;
     enterCodeMode();
+    markProjectSaved();
     const success=execute();
     if(success)status("Проект «"+project.metadata.name+"» открыт.");
   }catch(error){status(error.message||"Не удалось открыть проект .pxl.",true)}
@@ -358,7 +378,7 @@ function execute(){
   $('result').textContent='PXL 2.0 · команд рисования: '+r.ops.length+' (всего команд: '+r.commandCount+')';
   status('PXL 2.0 выполнен. Ошибок нет.');return true;
 }
-$('run').onclick=execute;$('clear').onclick=()=>{if(manualMode&&manualPixels){manualPixels.fill(0);renderManual()}else{canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}$('result').textContent='Холст очищен.';status('Холст очищен.')};
+$('run').onclick=execute;$('clear').onclick=()=>{if(manualMode&&manualPixels){manualPixels.fill(0);renderManual()}else{canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}markProjectDirty();$('result').textContent='Холст очищен.';status('Холст очищен.')};
 $('sample').onclick=()=>{code.value='VERSION 3.0\nCANVAS 32, 32\nCOLOR #FFCC66\nRECT 8, 5, 23, 23\nCOLOR #222222\nPIXEL 13, 12\nPIXEL 19, 12\nLINE 13, 19, 19, 19\nCOLOR #E86B75\nRECT 14, 24, 18, 27';execute()};
 $('export').onclick=()=>{const scale=Math.max(1,Math.min(16,Math.floor(4096/Math.max(canvas.width,canvas.height))));const out=document.createElement('canvas');out.width=canvas.width*scale;out.height=canvas.height*scale;const outCtx=out.getContext('2d');outCtx.imageSmoothingEnabled=false;outCtx.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement('a');a.download='pixel-command.png';a.href=out.toDataURL('image/png');a.click()};
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);status(msg)}catch(e){let ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();status(msg)}}
