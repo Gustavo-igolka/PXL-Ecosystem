@@ -281,8 +281,12 @@ class Pxl3Runtime {
           case "PLUS": return this.checkedInteger(left + right, node);
           case "MINUS": return this.checkedInteger(left - right, node);
           case "STAR": return this.checkedInteger(left * right, node);
-          case "SLASH":\n            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");\n            return this.checkedInteger(Math.trunc(left / right), node);
-          case "PERCENT":\n            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");\n            return this.checkedInteger(left % right, node);
+          case "SLASH":
+            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");
+            return this.checkedInteger(Math.trunc(left / right), node);
+          case "PERCENT":
+            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");
+            return this.checkedInteger(left % right, node);
           case "EQ": return left === right ? 1 : 0;
           case "NE": return left !== right ? 1 : 0;
           case "LT": return left < right ? 1 : 0;
