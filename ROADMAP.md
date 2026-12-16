@@ -31,6 +31,13 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 11. [x] Add runtime tests for drawing, variables, expressions, conditions, loops, procedures and clipping edge cases.
 12. [x] Integrate the shared engine into the initial PCS 3.0 Alpha page (full editor workflow remains pending).
 
+### Latest verified validation
+
+- GitHub Actions run #69: 94/94 Node.js tests passed.
+- Browser regression suites: 62/62 tests passed across lexer, parser, semantics, version selection and source pipeline.
+- PXL 2.0 compatibility: 27/27 golden fixtures passed.
+- PCS 3.0 Alpha: default PXL 3.0 program executed; no-header PXL 2.0 fallback preserved.
+
 ## Artistic language features
 
 - [ ] Palettes and palette operations.
