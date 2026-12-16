@@ -96,11 +96,28 @@ try {
   await manualCanvas.evaluate(el => { el.style.width = "320px"; el.style.height = "320px"; });
   const manualBox = await manualCanvas.boundingBox();
   await page.mouse.click(manualBox.x + 45, manualBox.y + 55);
+
+  await page.locator("#manualTool").selectOption("line");
+  await page.locator("#manualColor").evaluate(el => { el.value = "#ff0000"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.mouse.move(manualBox.x + 15, manualBox.y + 15);
+  await page.mouse.down();
+  await page.mouse.move(manualBox.x + 35, manualBox.y + 15);
+  await page.mouse.up();
+
+  await page.locator("#manualTool").selectOption("rect");
+  await page.locator("#manualColor").evaluate(el => { el.value = "#0000ff"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.mouse.move(manualBox.x + 65, manualBox.y + 65);
+  await page.mouse.down();
+  await page.mouse.move(manualBox.x + 75, manualBox.y + 75);
+  await page.mouse.up();
+
   await page.locator("#manualConvert").click();
   await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
   const generatedSource = await page.locator("#code").inputValue();
   assert.match(generatedSource, /VERSION 3\.0/);
   assert.match(generatedSource, /PIXEL 4, 5/);
+  assert.match(generatedSource, /RECT 1, 1, 3, 1/);
+  assert.match(generatedSource, /RECT 6, 6, 7, 7/);
   console.log("PASS pcs-3.0-alpha.html — manual pixel converted to PXL 3.0");
 
 } finally {
