@@ -116,7 +116,7 @@ test("runtime: full-size FILL is charged as one command, not per pixel", () => {
 });
 
 test("runtime: full-size CLEAR is charged as one command, not per pixel", () => {
-  const result = run("CANVAS 512, 512\\nFILL\\nCLEAR");
+  const result = run("CANVAS 512, 512\nFILL\nCLEAR");
   assert.equal(result.error, null);
   assert.equal(result.ticks, 5);
   assert.deepEqual(pixel(result, 511, 511), [0, 0, 0, 0]);
