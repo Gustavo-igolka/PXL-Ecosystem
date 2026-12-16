@@ -35,6 +35,7 @@ const semanticCases = [
   ["forward procedure call", "CALL later()\nFUNC later()\nFILL\nEND", null],
   ["global visible inside procedure", "FUNC paint()\nPIXEL x, 0\nEND\nVAR x = 3", null],
   ["procedure cannot read a global before initialization", "CALL paint()\nVAR x = 3\nFUNC paint()\nPIXEL x, 0\nEND", "SEM015"],
+  ["procedure cannot assign a global before initialization", "CALL set()\nVAR x = 3\nFUNC set()\nx = 4\nEND", "SEM015"],
   ["transitive procedure dependency cannot read a later global", "CALL outer()\nVAR x = 3\nFUNC outer()\nCALL inner()\nEND\nFUNC inner()\nPIXEL x, 0\nEND", "SEM015"],
   ["global is readable after initialization before procedure call", "VAR x = 3\nCALL paint()\nFUNC paint()\nPIXEL x, 0\nEND", null],
   ["FOR variable is read-only", "FOR i IN 0..2\ni = 1\nEND", "SEM007"],
