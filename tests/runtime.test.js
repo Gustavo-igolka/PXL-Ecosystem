@@ -107,7 +107,7 @@ test("runtime: descending FOR range executes zero iterations", () => {
 });
 
 test("runtime: full-size FILL is charged as one command, not per pixel", () => {
-  const result = run("CANVAS 512, 512\\nFILL");
+  const result = run("CANVAS 512, 512\nFILL");
   assert.equal(result.error, null);
   assert.equal(result.width, 512);
   assert.equal(result.height, 512);
@@ -116,17 +116,17 @@ test("runtime: full-size FILL is charged as one command, not per pixel", () => {
 });
 
 test("runtime: procedure invocation has its own execution tick", () => {
-  const result = run("CANVAS 1, 1\\nCALL paint()\\nFUNC paint()\\nPIXEL 0, 0\\nEND");
+  const result = run("CANVAS 1, 1\nCALL paint()\nFUNC paint()\nPIXEL 0, 0\nEND");
   assert.equal(result.error, null);
   assert.equal(result.ticks, 8);
 });
 
 test("runtime: graphics-before-CANVAS error takes precedence over argument evaluation", () => {
-  const result = run("PIXEL (1 / 0), 0\\nCANVAS 1, 1");
+  const result = run("PIXEL (1 / 0), 0\nCANVAS 1, 1");
   assert.equal(result.error?.code, "RUN003");
 });
 
 test("runtime: duplicate CANVAS error takes precedence over argument evaluation", () => {
-  const result = run("CANVAS 1, 1\\nCANVAS (1 / 0), 1");
+  const result = run("CANVAS 1, 1\nCANVAS (1 / 0), 1");
   assert.equal(result.error?.code, "RUN004");
 });
