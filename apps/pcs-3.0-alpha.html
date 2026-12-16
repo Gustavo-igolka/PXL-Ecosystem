@@ -248,7 +248,13 @@ function status(msg,bad=false){$('status').textContent=msg;$('status').className
 function saveProject(){
   try{
     const name=$("projectName").value.trim()||"Untitled";
-    const serialized=serializePxlProject(code.value,{
+    let source=code.value;
+    if(manualMode&&manualPixels){
+      const generated=generatePxl3Source(canvas.width,canvas.height,manualPixels);
+      if(generated.error)throw new Error(generated.error.message);
+      source=generated.source;
+    }
+    const serialized=serializePxlProject(source,{
       name,
       createdAt:projectCreatedAt,
       updatedAt:new Date().toISOString()
