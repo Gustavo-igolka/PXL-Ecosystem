@@ -60,19 +60,25 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - [x] Add manual pixel drawing mode to PCS Alpha (pencil, eraser, line, filled rectangle, outline and filled circle).
 - [x] Generate compact PXL 3.0 source from the RGBA raster, merging equal horizontal runs vertically into RECT commands.
 - [x] Verify generated PXL source reproduces the original RGBA bytes exactly.
+- [x] Create a separate PCS 3.0 Alpha 1 page before beginning the Alpha 2 redesign.
+- [x] Add PCS 3.0 Alpha 2 with a three-zone workspace: drawing tools, central canvas and PXL editor.
+- [x] Add explicit Code / Shared / Drawing workspace modes; preserve the authored source when switching modes.
+- [x] Add Stock, Dark, Light, Minimal and PXL Style appearance choices, independent of .pxl project metadata.
+- [x] Add responsive mobile workspace tabs for code and canvas.
+- [x] Add confirmation before replacing authored PXL source with code generated from a manual drawing.
 - [ ] Build a cohesive PCS visual design system with four selectable styles.
-  - [ ] **Stock (default):** the polished, branded PCS appearance shown on a fresh install; balanced panels, clear hierarchy, expressive controls and restrained decoration.
-  - [ ] **Dark / Light:** two color schemes sharing the same layout, component language and interaction behavior; ensure readable contrast in both.
-  - [ ] **Minimal:** a deliberately stripped-back workspace with flat surfaces, reduced decoration, restrained borders and shadows, and more room for the editor and canvas.
-  - [ ] **PXL Style:** a pixel-art presentation in which the PCS interface itself is drawn/rendered in a PXL-inspired visual language: pixelated frames, panels, buttons, icons and decorative details. Keep text legible, controls usable and the actual artwork canvas distinct from interface decoration.
-  - [ ] Add a style selector in PCS settings; make the selected style apply consistently across code mode, manual mode, project controls, dialogs and responsive layouts.
-  - [ ] Store style choice as a presentation preference, independently from .pxl project source and metadata; opening a project must not unexpectedly change the user's UI style.
+  - [x] **Stock (default):** the polished, branded PCS appearance shown on a fresh install; balanced panels, clear hierarchy, expressive controls and restrained decoration.
+  - [x] **Dark / Light:** two color schemes sharing the same layout, component language and interaction behavior; ensure readable contrast in both.
+  - [x] **Minimal:** a deliberately stripped-back workspace with flat surfaces, reduced decoration, restrained borders and shadows, and more room for the editor and canvas.
+  - [x] **PXL Style (initial visual treatment; generated PXL asset pack remains future work):** a pixel-art presentation in which the PCS interface itself is drawn/rendered in a PXL-inspired visual language: pixelated frames, panels, buttons, icons and decorative details. Keep text legible, controls usable and the actual artwork canvas distinct from interface decoration.
+  - [x] Add a style selector; persist the appearance preference independently from .pxl project source and metadata.
+  - [x] Keep style choice as a presentation preference, independently from .pxl project source and metadata.
   - [ ] Define shared design tokens/components so styles can change appearance without duplicating editor logic or changing PXL parsing, rendering, project files or tool behavior.
   - [ ] Ensure all styles preserve keyboard/touch usability, visible focus/active/disabled states, readable status and error messages, and sufficient contrast.
-  - [ ] Rework the overall workspace hierarchy for code editor, manual drawing tools and canvas preview.
+  - [x] Rework the overall workspace hierarchy for code editor, manual drawing tools and canvas preview.
   - [ ] Improve toolbars, buttons, panels, spacing, typography, icons and interaction states consistently across all styles.
-  - [ ] Make the workspace responsive and practical on desktop and smaller screens.
-  - [ ] Keep code editing and manual drawing easy to switch between without losing clarity or usability.
+  - [x] Add responsive workspace behavior for desktop and narrow mobile screens.
+  - [x] Add explicit code, drawing and shared workspace modes without resetting the editor source on mode switches.
   - [ ] Preserve crisp pixel-art canvas scaling and clear visual feedback for the active tool, color and current mode.
 - [x] Define the versioned `.pxl` JSON project format with editable source and metadata (format version 1).
 - [x] Add project serialization and structural validation with size/schema guards; preserve unfinished source drafts and PXL 2.0 source.
