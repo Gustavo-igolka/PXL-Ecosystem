@@ -56,6 +56,7 @@ The error is reported on line 1. Do not expose implementation terms such as vers
 ## Runtime safety limits (initial frozen values)
 
 - 100,000 execution ticks per complete run.
+- 2,097,152 raster-work operations per complete run, counted cumulatively across drawing commands. Pixel/erase operations count one; clipped line pixels count once each; RECT counts its clipped area; OUTLINE counts its actually traversed visible edges; CIRCLE counts its inspected bounding square; FILL and CLEAR each count the full canvas area. This separate budget permits a single maximum-size FILL/CLEAR and a maximum-radius CIRCLE while bounding repeated expensive raster operations. Exceeding it returns runtime diagnostic RUN014.
 - One tick per executed statement, evaluated expression node, FOR iteration and function invocation. Each event is charged once in its category.
 - Maximum 10 nested control blocks.
 - Maximum expression nesting depth 50.
