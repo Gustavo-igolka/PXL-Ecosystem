@@ -38,7 +38,7 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - PXL 2.0 compatibility: 27/27 golden fixtures passed.
 - PCS 3.0 Alpha: default PXL 3.0 program executed; no-header PXL 2.0 fallback preserved.
 - Manual editor: browser smoke test drew a pixel, generated PXL 3.0 source and executed the generated program successfully.
-- Latest CI run #81: all checks passed; 101/101 Node.js tests.
+- Latest CI run #84: all checks passed; 101/101 Node.js tests. The browser smoke test also verified pencil, line and rectangle input followed by PXL generation and execution.
 
 ## Artistic language features
 
