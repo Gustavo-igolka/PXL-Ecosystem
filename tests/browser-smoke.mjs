@@ -195,7 +195,7 @@ try {
   page.once("dialog", dialog => dialog.accept());
   await page.locator("#manualConvert").click();
   await page.waitForFunction(() => /Рисунок преобразован в PXL 3.0/.test(document.getElementById("status")?.textContent || ""));
-  assert.match(await page.locator("#code").inputValue(), /VERSION 3\\.0/);
+  assert.match(await page.locator("#code").inputValue(), /VERSION 3\.0/);
   console.log("PASS pcs-3.0-alpha2.html — mode switching preserves code and conversion requires confirmation");
 
   await page.setViewportSize({ width: 390, height: 844 });
