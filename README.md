@@ -6,7 +6,7 @@ PXL-Ecosystem contains the PXL language, its execution and rendering engine, the
 
 ## Repository status
 
-The repository is currently in the foundation and specification phase. PXL 3.0 implementation has not started yet.
+The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. PCS 3.0 integration, project serialization and animation are still pending.
 
 ## Legacy reference
 
@@ -22,6 +22,7 @@ The original source remains in [Gustavo-igolka/gamesbor](https://github.com/Gust
 - [Roadmap](ROADMAP.md)
 - [PXL 3.0 draft specification](specification/PXL-3.0-DRAFT.md)
 - [Engine architecture draft](architecture/ENGINE-ARCHITECTURE-DRAFT.md)
+- [PXL 3.0 frozen decisions](specification/PXL-3.0-DECISIONS.md)
 
 ## Compatibility policy
 
