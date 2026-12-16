@@ -330,7 +330,9 @@ class Pxl3Runtime {
             for (let value = start; value <= end; value += 1) {
               this.tick(node);
               loopEnv.set(node.variable, value, node, this);
-              this.executeStatements(node.body, loopEnv);
+              const iterationEnv = new Environment(loopEnv);
+              try { this.executeStatements(node.body, iterationEnv); }
+              finally { iterationEnv.dispose(this); }
               if (value === end) break;
             }
           } finally {
