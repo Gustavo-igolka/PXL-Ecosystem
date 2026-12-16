@@ -23,6 +23,7 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 4. [x] Add a dialect-aware source parsing entry point.
 5. [ ] Run the browser test suites for version selection, lexer, parser, semantic analysis and source dispatch.
 6. [ ] Re-run all 27 PXL 2.0 golden fixtures after front-end integration.
+- [x] Add a Node.js core regression suite and GitHub Actions CI (52/52 tests passing on the latest run).
 7. [x] Add semantic analysis: declarations, types, scopes and deterministic diagnostics.
 8. [x] Add static function call-graph validation and recursion rejection.
 9. [ ] Implement the AST-walker runtime and drawing API.
