@@ -120,3 +120,13 @@ test("runtime: procedure invocation has its own execution tick", () => {
   assert.equal(result.error, null);
   assert.equal(result.ticks, 8);
 });
+
+test("runtime: graphics-before-CANVAS error takes precedence over argument evaluation", () => {
+  const result = run("PIXEL (1 / 0), 0\\nCANVAS 1, 1");
+  assert.equal(result.error?.code, "RUN003");
+});
+
+test("runtime: duplicate CANVAS error takes precedence over argument evaluation", () => {
+  const result = run("CANVAS 1, 1\\nCANVAS (1 / 0), 1");
+  assert.equal(result.error?.code, "RUN004");
+});
