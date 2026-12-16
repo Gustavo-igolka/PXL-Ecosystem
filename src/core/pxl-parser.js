@@ -3,6 +3,9 @@ import { parsePxl2 } from "./pxl2-parser.js";
 import { lexPxl3 } from "./pxl3-lexer.js";
 import { parsePxl3 } from "./pxl3-parser.js";
 import { analyzePxl3 } from "./pxl3-semantic.js";
+import { createPxlError } from "./errors.js";
+
+const MAX_PXL_SCRIPT_LENGTH = 100000;
 
 /**
  * Select and parse a PXL source file without executing it.
@@ -29,6 +32,15 @@ export function parsePxlSource(source) {
       program,
       tokens: null,
       error: program.error || null
+    };
+  }
+
+  if (source.length > MAX_PXL_SCRIPT_LENGTH) {
+    return {
+      version: "3.0",
+      program: null,
+      tokens: null,
+      error: createPxlError("E001", 0, "Скрипт слишком большой. Максимум 100 000 символов.")
     };
   }
 
