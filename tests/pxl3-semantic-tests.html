@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PXL 3.0 Semantic Analyzer Tests</title>
+<style>body{font:14px system-ui;background:#101522;color:#edf1ff;margin:24px}pre{white-space:pre-wrap;background:#1a2335;padding:14px;border-radius:8px}.pass{color:#83e0a5}.fail{color:#ff8796}</style>
+</head>
+<body>
+<h1>PXL 3.0 Semantic Analyzer — tests</h1><p id="summary">Running…</p><pre id="results"></pre>
+<script type="module">
+import { lexPxl3 } from "../src/core/pxl3-lexer.js";
+import { parsePxl3 } from "../src/core/pxl3-parser.js";
+import { analyzePxl3 } from "../src/core/pxl3-semantic.js";
+function analyze(source){
+ const lex=lexPxl3(source); if(lex.error)return {error:lex.error};
+ const parsed=parsePxl3(lex.tokens); if(parsed.error)return {error:parsed.error};
+ return analyzePxl3(parsed.ast);
+}
+const cases=[
+ ["valid integer variable", "VAR x = 4\nPIXEL x, 2", r=>!r.error],
+ ["valid color variable", "VAR ink = #FF00AA\nCOLOR ink", r=>!r.error],
+ ["undeclared variable", "PIXEL missing, 2", r=>r.error?.code==="SEM001"],
+ ["duplicate global", "VAR x = 1\nVAR x = 2", r=>r.error?.code==="SEM002"],
+ ["nested shadowing rejected", "VAR x = 1\nIF 1 THEN\nVAR x = 2\nEND", r=>r.error?.code==="SEM002"],
+ ["sibling branch locals allowed", "IF 1 THEN\nVAR a = 1\nELSE\nVAR a = 2\nEND", r=>!r.error],
+ ["assignment type is stable", "VAR x = 1\nx = #FFFFFF", r=>r.error?.code==="SEM003"],
+ ["drawing coordinates require integers", "PIXEL #FFFFFF, 1", r=>r.error?.code==="SEM003"],
+ ["COLOR requires color", "COLOR 123", r=>r.error?.code==="SEM003"],
+ ["procedure arity", "FUNC paint(x)\nPIXEL x, 0\nEND\nCALL paint()", r=>r.error?.code==="SEM005"],
+ ["procedure parameter type inferred", "FUNC paint(x)\nPIXEL x, 0\nEND\nCALL paint(#FFFFFF)", r=>r.error?.code==="SEM003"],
+ ["unknown procedure", "CALL missing()", r=>r.error?.code==="SEM004"],
+ ["direct recursion", "FUNC a()\nCALL a()\nEND", r=>r.error?.code==="SEM006"],
+ ["indirect recursion", "FUNC a()\nCALL b()\nEND\nFUNC b()\nCALL a()\nEND", r=>r.error?.code==="SEM006"],
+ ["forward procedure call", "CALL later()\nFUNC later()\nFILL\nEND", r=>!r.error],
+ ["global visible inside procedure", "FUNC paint()\nPIXEL x, 0\nEND\nVAR x = 3", r=>!r.error],
+ ["FOR variable is read-only", "FOR i IN 0..2\ni = 1\nEND", r=>r.error?.code==="SEM007"],
+ ["FOR variable not visible after loop", "FOR i IN 0..2\nPIXEL i, 0\nEND\nPIXEL i, 0", r=>r.error?.code==="SEM001"],
+ ["division by zero constant", "VAR x = 10 / 0", r=>r.error?.code==="SEM009"],
+ ["integer overflow constant", "VAR x = 9007199254740991 + 1", r=>r.error?.code==="SEM008"],
+ ["logical condition must be integer", "IF #FFFFFF THEN\nFILL\nEND", r=>r.error?.code==="SEM003"],
+ ["function and variable namespaces are separate", "VAR draw = 1\nFUNC draw()\nFILL\nEND\nCALL draw()", r=>!r.error]
+];
+const lines=[];let passed=0;
+for(const [name,source,check] of cases){
+ const result=analyze("VERSION 3.0\n"+source); const ok=check(result); if(ok)passed++;
+ lines.push((ok?"PASS ":"FAIL ")+name+(ok?"":" — "+JSON.stringify(result.error)));
+}
+document.getElementById("summary").textContent=passed+"/"+cases.length+" tests passed";
+document.getElementById("summary").className=passed===cases.length?"pass":"fail";
+document.getElementById("results").textContent=lines.join("\n");
+</script>
+</body></html>
