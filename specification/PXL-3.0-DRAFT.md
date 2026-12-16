@@ -44,7 +44,9 @@ PXL is not a general-purpose language. Variables, expressions, procedures, condi
 ## Runtime safety limits
 
 - Canvas dimensions: 1–512 pixels per side.
+- Maximum source length: 100,000 characters.
 - 100,000 execution ticks per complete program run.
+- 2,097,152 cumulative raster-work operations per complete program run, with full-size FILL/CLEAR and radius-512 CIRCLE remaining legal.
 - Maximum 10 nested control blocks.
 - Maximum expression nesting depth 50.
 - Maximum 100 active function calls.
