@@ -92,6 +92,7 @@ class Pxl3Runtime {
   }
 
   putPixel(x, y, color = this.color) {
+    this.tick(null);
     if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const i = this.index(x, y);
     this.canvas[i] = parseInt(color.slice(1, 3), 16);
@@ -101,12 +102,14 @@ class Pxl3Runtime {
   }
 
   clearPixel(x, y) {
+    this.tick(null);
     if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const i = this.index(x, y);
     this.canvas[i] = this.canvas[i + 1] = this.canvas[i + 2] = this.canvas[i + 3] = 0;
   }
 
   clearAll() {
+    this.tick(null, this.width * this.height);
     this.canvas.fill(0);
   }
 
@@ -259,7 +262,7 @@ class Pxl3Runtime {
       case "ParenthesizedExpression": return this.evaluate(node.expression, env, depth + 1);
       case "UnaryExpression": {
         const value = this.evaluate(node.argument, env, depth + 1);
-        if (node.operator === "MINUS") return -value;
+        if (node.operator === "MINUS") return this.checkedInteger(-value, node);
         if (node.operator === "NOT") return value === 0 ? 1 : 0;
         this.fail("RUN008", node, "Неизвестный унарный оператор.");
         break;
