@@ -6,7 +6,7 @@ PXL-Ecosystem contains the PXL language, its execution and rendering engine, the
 
 ## Repository status
 
-The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. A PCS 3.0 Alpha page uses the shared parser and runtime, including PXL 2.0 fallback. It now includes a manual pixel editor with pencil, eraser, line, rectangle and circle tools; manual drawings can be converted into compact PXL 3.0 source. The full editor workflow, project serialization and animation are still pending.
+The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. A PCS 3.0 Alpha page uses the shared parser and runtime, including PXL 2.0 fallback. It now includes a manual pixel editor with pencil, eraser, line, rectangle and circle tools; manual drawings can be converted into compact PXL 3.0 source. PCS Alpha can now save and open versioned `.pxl` project files containing editable source and metadata. The file format is documented in `specification/PXL-PROJECT-FORMAT.md`. Animation and the full editor workflow remain pending.
 
 ## Try PCS Alpha
 
@@ -26,6 +26,7 @@ The original source remains in [Gustavo-igolka/gamesbor](https://github.com/Gust
 - [Roadmap](ROADMAP.md)
 - [PXL 3.0 draft specification](specification/PXL-3.0-DRAFT.md)
 - [Engine architecture draft](architecture/ENGINE-ARCHITECTURE-DRAFT.md)
+- [PXL project file format](specification/PXL-PROJECT-FORMAT.md)
 - [PXL 3.0 frozen decisions](specification/PXL-3.0-DECISIONS.md)
 
 ## Compatibility policy
