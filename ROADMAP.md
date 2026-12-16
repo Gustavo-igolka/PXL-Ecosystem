@@ -63,6 +63,7 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - [x] Create a separate PCS 3.0 Alpha 1 page before beginning the Alpha 2 redesign.
 - [x] Add PCS 3.0 Alpha 2 with a three-zone workspace: drawing tools, central canvas and PXL editor.
 - [x] Add explicit Code / Shared / Drawing workspace modes; preserve the authored source when switching modes.
+- [x] Keep the shared manual raster synchronized when PXL 2.0 or PXL 3.0 code is executed.
 - [x] Add Stock, Dark, Light, Minimal and PXL Style appearance choices, independent of .pxl project metadata.
 - [x] Add responsive mobile workspace tabs for code and canvas.
 - [x] Add confirmation before replacing authored PXL source with code generated from a manual drawing.
