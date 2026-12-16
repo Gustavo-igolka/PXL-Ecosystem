@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".css": "text/css; charset=utf-8"
+};
+
+const server = http.createServer((request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  const target = path.resolve(root, "." + pathname);
+  if (!target.startsWith(root + path.sep) && target !== root) {
+    response.writeHead(403).end("Forbidden");
+    return;
+  }
+  fs.readFile(target, (error, data) => {
+    if (error) {
+      response.writeHead(404).end("Not found");
+      return;
+    }
+    response.writeHead(200, { "content-type": mime[path.extname(target)] || "application/octet-stream" });
+    response.end(data);
+  });
+});
+
+await new Promise(resolve => server.listen(4173, "127.0.0.1", resolve));
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  const failures = [];
+  page.on("pageerror", error => failures.push(error.message));
+
+  const suites = [
+    "pxl3-lexer-tests.html",
+    "pxl3-parser-tests.html",
+    "pxl3-semantic-tests.html",
+    "version-selector-tests.html",
+    "pxl-source-pipeline-tests.html"
+  ];
+
+  for (const suite of suites) {
+    failures.length = 0;
+    await page.goto("http://127.0.0.1:4173/tests/" + suite, { waitUntil: "load" });
+    await page.waitForFunction(() => {
+      const summary = document.getElementById("summary");
+      return summary && summary.textContent !== "Running…";
+    });
+    const summary = await page.locator("#summary").innerText();
+    const details = await page.locator("#results").innerText();
+    assert.match(summary, /\d+\/\d+ tests passed/, suite + ": " + summary);
+    assert.doesNotMatch(summary, /^0\//, suite + ": no tests were discovered");
+    assert.equal(failures.length, 0, suite + " browser errors: " + failures.join("; "));
+    console.log("PASS " + suite + " — " + summary);
+    if (!/^(\d+)\/\1 tests passed$/.test(summary)) {
+      throw new Error(suite + " has failing tests:\n" + details);
+    }
+  }
+
+  failures.length = 0;
+  await page.goto("http://127.0.0.1:4173/tests/pxl2-legacy-compatibility-check.html", { waitUntil: "load" });
+  await page.locator("#run").click();
+  await page.waitForFunction(() => /27\/27/.test(document.getElementById("status")?.textContent || ""));
+  const report = JSON.parse(await page.locator("#output").innerText());
+  assert.equal(report.fixtureCount, 27);
+  assert.equal(report.passed, 27);
+  assert.equal(report.failed, 0);
+  assert.equal(failures.length, 0, "legacy browser errors: " + failures.join("; "));
+  console.log("PASS pxl2-legacy-compatibility-check.html — 27/27 fixtures");
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
