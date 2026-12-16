@@ -1,11 +1,17 @@
-# PXL 3.0 — EBNF grammar proposal
+# PXL 3.0 — Frozen grammar
 
-Status: corrected proposal for independent audit. Not frozen and not implemented.
+Status: **FROZEN** for the initial PXL 3.0.0 language core. Changes to syntax require an explicit specification revision.
 
-This grammar describes the PXL 3.0 source body **after** the version selector has removed the first-line `VERSION 3.0` header. Version selection happens before lexing:
-- Exact first physical line `VERSION 3.0` selects PXL 3.0.
-- If absent, the source is sent to the unchanged PXL 2.0 path.
-- `VERSION 2.0` is not a supported explicit header in this milestone; it is not stripped from legacy source.
+This grammar describes the PXL 3.0 source body **after** the version selector has removed the first-line `VERSION 3.0` header. Version selection happens before lexing.
+
+## Version selection and compatibility
+
+- The selector examines only the first physical source line. It removes an optional UTF-8 BOM, then trims leading and trailing spaces and tabs for header comparison.
+- A first line matching `^VERSION[ \t]+3\.0$` selects PXL 3.0. That line is removed before lexing.
+- A first line matching `^VERSION[ \t]+2\.0$` returns E024 on line 1. The legacy PXL 2.0 parser is not called.
+- If neither supported header matches, the original source is sent unchanged to the PXL 2.0 path. Thus a version declaration after a comment or blank line is not a header.
+- Other version strings and differently cased declarations are not recognized as headers; they follow the unchanged PXL 2.0 path.
+- No header means PXL 2.0. The PXL 2.0 parser, commands, errors and rendering behavior remain unchanged.
 
 ## Notation
 
@@ -116,12 +122,14 @@ primary               = INTEGER
 - Top-level variables belong to the global scope. Function bodies, IF/ELSEIF/ELSE branches and FOR bodies have lexical scopes. A variable is visible only in its scope and nested scopes.
 - Shadowing is forbidden: a declaration cannot reuse a name already declared in any enclosing active lexical scope. Duplicate declarations in one scope are also errors.
 - Function parameters are local to the function body; duplicate parameter names are errors. Function and variable names occupy separate namespaces.
-- Functions are procedures in this milestone: no return values, `RETURN`, closures or recursion. Calls use `CALL name(...)` as standalone statements.
+- Functions are procedures in this milestone: no return values, `RETURN`, closures or recursion. Calls use `CALL name(...)` as standalone statements. A static call-graph analysis rejects direct and indirect recursion before program execution; the active-call limit remains a runtime safety guard.
 - Function names are collected before execution, but global variables are initialized in source execution order. Calling a function that reads a not-yet-initialized global variable is a runtime undefined-variable error.
 - FOR bounds are integer expressions evaluated once, before the first iteration. The range is inclusive and ascending; if start is greater than end, the body executes zero times. The loop variable is local to the loop and read-only.
 - Arithmetic is integer-only. Division truncates toward zero; remainder has the sign of the dividend. Division by zero and values outside the JavaScript safe-integer range are errors.
 - `AND`, `OR` and `NOT` operate on integers; zero is false and nonzero is true. `AND` and `OR` short-circuit and return integer 0 or 1.
+- `NOT` has lower precedence than equality and ordered comparisons, and higher precedence than `AND`. Thus `NOT x == 5` means `NOT (x == 5)`; to negate the value before comparing, write `(NOT x) == 5`. Repeated NOT is allowed: `NOT NOT x == 5` means `NOT (NOT (x == 5))`.
 - Equality/inequality compare two values of the same type. Ordered comparisons require integers. Arithmetic and logical operators require integers.
+- Each equality and comparison production accepts at most one operator. Therefore `a < b < c` and `a == b == c` are syntax errors. A mixed expression such as `a < b == c` is valid and parses as `(a < b) == c`; equality then requires the two resulting values to have the same type.
 - `IF` conditions require an integer. `COLOR` requires a color value. `CANVAS` dimensions and drawing coordinates/radii require integers.
 - `CANVAS` must be the first executed graphics command and may execute only once. Variable declarations and function declarations do not count as graphics commands. Any drawing/state command before CANVAS is a runtime error.
 - Canvas dimensions retain the PXL 2.0 limit of 1–512 pixels per side. The existing PXL 2.0 drawing semantics remain the reference for shared drawing commands wherever applicable.
