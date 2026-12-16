@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parsePxlSource } from "../src/core/pxl-parser.js";
+import { executePxl3 } from "../src/core/pxl3-runtime.js";
+
+function run(source, options) {
+  const parsed = parsePxlSource("VERSION 3.0\\n" + source);
+  assert.equal(parsed.error, null, JSON.stringify(parsed.error));
+  return executePxl3(parsed.program, options);
+}
+function pixel(result, x, y) {
+  const i = (y * result.width + x) * 4;
+  return Array.from(result.pixels.slice(i, i + 4));
+}
+
+test("runtime: CANVAS and PIXEL produce RGBA", () => {
+  const result = run("CANVAS 4, 3\\nCOLOR #FF0000\\nPIXEL 2, 1");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 2, 1), [255, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 1, 1), [0, 0, 0, 0]);
+});
+test("runtime: RECT uses inclusive normalized bounds", () => {
+  const result = run("CANVAS 4, 4\\nCOLOR #00FF00\\nRECT 3, 3, 1, 1");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 1, 1), [0, 255, 0, 255]);
+  assert.deepEqual(pixel(result, 3, 3), [0, 255, 0, 255]);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+});
+test("runtime: CLEAR preserves current color", () => {
+  const result = run("CANVAS 2, 1\\nCOLOR #123456\\nFILL\\nCLEAR\\nPIXEL 1, 0");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(result, 1, 0), [18, 52, 86, 255]);
+});
+test("runtime: IF executes only selected branch", () => {
+  const result = run("CANVAS 2, 1\\nIF 0 THEN\\nPIXEL 0, 0\\nELSE\\nPIXEL 1, 0\\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(result, 1, 0), [0, 0, 0, 255]);
+});
+test("runtime: FOR is inclusive and ascending", () => {
+  const result = run("CANVAS 4, 1\\nFOR i IN 0..3\\nPIXEL i, 0\\nEND");
+  assert.equal(result.error, null);
+  for (let x = 0; x < 4; x++) assert.deepEqual(pixel(result, x, 0), [0, 0, 0, 255]);
+});
+test("runtime: procedure parameters and forward declarations execute", () => {
+  const result = run("CANVAS 3, 1\\nCALL paint(2)\\nFUNC paint(x)\\nPIXEL x, 0\\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 2, 0), [0, 0, 0, 255]);
+});
+test("runtime: short-circuit OR avoids evaluating right operand", () => {
+  const result = run("CANVAS 1, 1\\nVAR zero = 0\\nIF 1 OR (1 / zero) THEN\\nPIXEL 0, 0\\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 255]);
+});
+test("runtime: dynamic division by zero returns a runtime diagnostic", () => {
+  const result = run("CANVAS 1, 1\\nVAR zero = 0\\nVAR value = 1 / zero");
+  assert.equal(result.error?.code, "RUN013");
+  assert.equal(result.pixels, null);
+});
+test("runtime: graphics command before CANVAS is rejected", () => {
+  const result = run("PIXEL 0, 0\\nCANVAS 1, 1");
+  assert.equal(result.error?.code, "RUN003");
+  assert.equal(result.pixels, null);
+});
+test("runtime: CANVAS is required", () => {
+  const result = run("VAR x = 1");
+  assert.equal(result.error?.code, "RUN003");
+});
+test("runtime: tick budget stops unbounded work", () => {
+  const result = run("CANVAS 1, 1\\nFOR i IN 0..100\\nVAR x = i\\nEND", { maxTicks: 20 });
+  assert.equal(result.error?.code, "RUN005");
+});
+test("runtime: integer overflow is rejected", () => {
+  const result = run("CANVAS 1, 1\\nVAR a = 9007199254740991\\nVAR b = a + 1");
+  assert.equal(result.error?.code, "RUN010");
+});
