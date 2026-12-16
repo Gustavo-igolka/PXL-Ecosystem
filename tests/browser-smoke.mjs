@@ -183,6 +183,7 @@ try {
   }
   console.log("PASS pcs-3.0-alpha2.html — all five appearance choices apply");
 
+  await page.locator("#run").click();
   await page.locator("#manualModeBtn").click();
   const alpha2Canvas = page.locator("#preview");
   await alpha2Canvas.evaluate(el => { el.style.width = "320px"; el.style.height = "320px"; });
