@@ -201,13 +201,21 @@ class Pxl3Runtime {
         const top = Math.min(args[1], args[3]);
         const right = Math.max(args[0], args[2]);
         const bottom = Math.max(args[1], args[3]);
-        for (let x = left; x <= right; x++) {
-          this.putPixel(x, top);
-          if (bottom !== top) this.putPixel(x, bottom);
+        const xStart = Math.max(0, left);
+        const xEnd = Math.min(this.width - 1, right);
+        const yStart = Math.max(0, top);
+        const yEnd = Math.min(this.height - 1, bottom);
+        if (top >= 0 && top < this.height) {
+          for (let x = xStart; x <= xEnd; x++) this.putPixel(x, top);
         }
-        for (let y = top + 1; y < bottom; y++) {
-          this.putPixel(left, y);
-          if (right !== left) this.putPixel(right, y);
+        if (bottom !== top && bottom >= 0 && bottom < this.height) {
+          for (let x = xStart; x <= xEnd; x++) this.putPixel(x, bottom);
+        }
+        if (left >= 0 && left < this.width) {
+          for (let y = Math.max(yStart, top + 1); y <= Math.min(yEnd, bottom - 1); y++) this.putPixel(left, y);
+        }
+        if (right !== left && right >= 0 && right < this.width) {
+          for (let y = Math.max(yStart, top + 1); y <= Math.min(yEnd, bottom - 1); y++) this.putPixel(right, y);
         }
         break;
       }
