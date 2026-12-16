@@ -488,7 +488,9 @@ class SemanticAnalyzer {
       this.requireType(left.type, TYPE_INT, node.left);
       this.requireType(right.type, TYPE_INT, node.right);
       let constant;
-      if (left.constant !== undefined && right.constant !== undefined) {
+      if (shortCircuits) {
+        constant = operator === "OR" ? 1 : 0;
+      } else if (left.constant !== undefined && right.constant !== undefined) {
         const result = operator === "AND"
           ? (left.constant !== 0 && right.constant !== 0)
           : (left.constant !== 0 || right.constant !== 0);
