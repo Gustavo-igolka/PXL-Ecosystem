@@ -197,7 +197,7 @@ try {
   const alpha2Download = await alpha2SavePromise;
   const alpha2SavedPath = await alpha2Download.path();
   const alpha2SavedProject = JSON.parse(await fs.promises.readFile(alpha2SavedPath, "utf8"));
-  assert.match(alpha2SavedProject.source, /VERSION 3\\.0/);
+  assert.match(alpha2SavedProject.source, /VERSION 3\.0/);
   assert.equal(await page.locator("#code").inputValue(), alpha2SavedProject.source, "manual save must confirm before replacing authored code");
   assert.match(await page.locator("#projectState").innerText(), /Сохранено/);
   const authoredCode = await page.locator("#code").inputValue();
