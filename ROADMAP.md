@@ -1,6 +1,6 @@
 # PXL Ecosystem Roadmap
 
-Status: active development. PXL 2.0 compatibility baseline is now captured and verified.
+Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 grammar is frozen and the front-end pipeline is underway.
 
 ## Foundation
 
@@ -11,23 +11,29 @@ Status: active development. PXL 2.0 compatibility baseline is now captured and v
 - [x] Add shared E001–E009 error-code registry.
 - [x] Capture the PXL 2.0 RGBA golden manifest.
 - [x] Verify Legacy PCS 2.0 against extracted Alpha modules: 27/27 fixtures passed.
-- [x] Record initial PXL 3.0 language decisions and publish draft EBNF.
+- [x] Freeze the PXL 3.0 grammar and semantic decisions.
+- [x] Add E024 for an unsupported explicit VERSION 2.0 header.
+- [x] Add a pre-lexer version selector without modifying the PXL 2.0 parser.
 
 ## PXL 3.0 engine
 
-1. [ ] Review and freeze the PXL 3.0 grammar (EBNF).
-2. [ ] Design the shared lexer/parser pipeline with explicit PXL 2.0 and PXL 3.0 dialect handling.
-3. [ ] Build AST structures and source-aware diagnostics.
-4. [ ] Add PXL 3.0 variables, type rules and expressions.
-5. [ ] Add conditions and bounded loops.
-6. [ ] Add runtime instruction budget and resource guards.
-7. [ ] Add functions, lexical scope and call-stack limits.
-8. [ ] Run the PXL 2.0 golden suite continuously in compatibility mode.
+1. [x] Freeze the PXL 3.0 grammar (EBNF).
+2. [x] Implement the PXL 3.0 lexer with source-aware tokens.
+3. [x] Implement the recursive-descent parser and initial AST.
+4. [x] Add a dialect-aware source parsing entry point.
+5. [ ] Run the browser test suites for version selection, lexer, parser and source dispatch.
+6. [ ] Re-run all 27 PXL 2.0 golden fixtures after front-end integration.
+7. [ ] Add semantic analysis: declarations, types, scopes and deterministic diagnostics.
+8. [ ] Add static function call-graph validation and recursion rejection.
+9. [ ] Implement the AST-walker runtime and drawing API.
+10. [ ] Add the 100,000-tick budget and structural resource guards.
+11. [ ] Add runtime tests for drawing, variables, expressions, conditions, loops and procedures.
+12. [ ] Integrate the shared engine into PCS 3.0 Alpha.
 
 ## Artistic language features
 
 - [ ] Palettes and palette operations.
-- [ ] Inclusive coordinate ranges.
+- [ ] Inclusive coordinate ranges beyond FOR bounds.
 - [ ] Explicit symmetry operations.
 - [ ] Additional pixel-art primitives after their semantics and limits are specified.
 
@@ -43,7 +49,6 @@ Status: active development. PXL 2.0 compatibility baseline is now captured and v
 
 - [ ] Define the `.pxl` project format with source and metadata.
 - [ ] Open, save and validate versioned projects.
-- [ ] Integrate the shared engine into PCS 3.0.
 - [ ] Add frame editing and timeline UI.
 - [ ] Prepare the data model for eventual frame × layer editing.
 
