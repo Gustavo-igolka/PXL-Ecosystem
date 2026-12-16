@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generatePxl3Source } from "../src/core/manual-pxl-generator.js";
+import { parsePxlSource } from "../src/core/pxl-parser.js";
+import { executePxl3 } from "../src/core/pxl3-runtime.js";
 
 function raster(width, height, pixels = {}) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -69,4 +71,21 @@ test("manual PXL generator: reports output exceeding the PXL source limit", () =
   const result = generatePxl3Source(width, height, data);
   assert.equal(result.source, null);
   assert.equal(result.error?.code, "E001");
+});
+
+
+test("manual PXL generator: generated source renders byte-identical RGBA", () => {
+  const original = raster(5, 3, {
+    "0,0": [255, 0, 0], "1,0": [255, 0, 0], "2,0": [255, 0, 0],
+    "0,1": [255, 0, 0], "1,1": [255, 0, 0], "2,1": [255, 0, 0],
+    "4,1": [0, 0, 255], "4,2": [0, 0, 255],
+    "2,2": [0, 255, 0]
+  });
+  const generated = generatePxl3Source(5, 3, original);
+  assert.equal(generated.error, null);
+  const parsed = parsePxlSource(generated.source);
+  assert.equal(parsed.error, null, JSON.stringify(parsed.error));
+  const rendered = executePxl3(parsed.program);
+  assert.equal(rendered.error, null, JSON.stringify(rendered.error));
+  assert.deepEqual(rendered.pixels, original);
 });
