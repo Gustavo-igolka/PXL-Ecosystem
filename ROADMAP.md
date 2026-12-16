@@ -29,7 +29,7 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 9. [x] Implement the AST-walker runtime and drawing API.
 10. [x] Add the 100,000-tick budget, raster-work budget and structural resource guards.
 11. [x] Add runtime tests for drawing, variables, expressions, conditions, loops, procedures and clipping edge cases.
-12. [ ] Integrate the shared engine into PCS 3.0 Alpha.
+12. [x] Integrate the shared engine into the initial PCS 3.0 Alpha page (full editor workflow remains pending).
 
 ## Artistic language features
 
