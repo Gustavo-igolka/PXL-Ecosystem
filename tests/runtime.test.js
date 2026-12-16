@@ -59,6 +59,18 @@ test("runtime: short-circuit OR avoids evaluating right operand", () => {
   assert.equal(result.error, null);
   assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 255]);
 });
+test("runtime: literal division by zero is skipped by OR short-circuit", () => {
+  const result = run("CANVAS 1, 1\nIF 1 OR (1 / 0) THEN\nPIXEL 0, 0\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 255]);
+});
+
+test("runtime: literal division by zero is skipped by AND short-circuit", () => {
+  const result = run("CANVAS 1, 1\nIF 0 AND (1 / 0) THEN\nPIXEL 0, 0\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+});
+
 test("runtime: dynamic division by zero returns a runtime diagnostic", () => {
   const result = run("CANVAS 1, 1\nVAR zero = 0\nVAR value = 1 / zero");
   assert.equal(result.error?.code, "RUN013");
