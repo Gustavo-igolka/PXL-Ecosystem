@@ -29,6 +29,7 @@ The version selector runs before lexing:
 | `src/core/pxl2-parser.js` | Frozen PXL 2.0 compatibility parser. Do not change its behavior. |
 | `src/core/pxl3-lexer.js` | PXL 3.0 tokenization with source offsets, line and column. |
 | `src/core/pxl3-parser.js` | Recursive-descent parser and AST construction. |
+| `src/core/pxl3-semantic.js` | Static declarations, lexical scopes, type inference/checking, procedure validation, recursion detection and structural limits. |
 | `src/core/pxl2-renderer.js` | Existing PXL 2.0 rasterization reference. |
 | `src/core/errors.js` | Stable shared error catalogue, including E024. |
 
@@ -49,7 +50,13 @@ The version selector runs before lexing:
 - AST nodes retain source locations.
 - Parenthesized expressions remain explicit AST nodes.
 - Parser diagnostics currently use the phase-local identifier `PARSE001`; public PXL 3.0 error-number allocation is a separate diagnostics task.
-- Semantic analysis is a separate stage: declaration checks, types, scopes, call-graph recursion detection and static limits must not be hidden inside tokenization.
+- Semantic analysis is a separate stage after parsing. The current analyzer checks declarations, lexical visibility, inferred integer/color types, procedure arity and existence, direct/indirect recursion, read-only loop variables, constant arithmetic errors, expression/control nesting and active binding limits.
+
+## Semantic analysis
+
+The analyzer runs before runtime and never draws. It returns the original AST only when the program passes static checks. Function declarations are collected before body analysis; top-level variable initializers remain source-ordered. Function parameter types are inferred from their uses and call sites. Functions and variables occupy separate namespaces. Direct and indirect recursion are rejected using a static call graph.
+
+Semantic diagnostics currently use phase-local codes `SEM001`–`SEM014`; stable public error-number mapping remains a diagnostics task.
 
 ## Runtime
 
