@@ -66,8 +66,11 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
   - [ ] Make the workspace responsive and practical on both desktop and smaller screens.
   - [ ] Keep code editing and manual drawing easy to switch between without losing clarity or usability.
   - [ ] Preserve pixel-art canvas scaling and clear visual feedback for the active tool, color and current mode.
-- [ ] Define the `.pxl` project format with source and metadata.
-- [ ] Open, save and validate versioned projects.
+- [x] Define the versioned `.pxl` JSON project format with editable source and metadata (format version 1).
+- [x] Add project serialization and structural validation with size/schema guards; preserve unfinished source drafts and PXL 2.0 source.
+- [x] Add Open/Save `.pxl` controls to PCS Alpha and restore the project source and metadata on open.
+- [ ] Add richer project editing workflow and validation feedback.
+- [x] Add browser smoke coverage for `.pxl` open/render/save roundtrip.
 - [ ] Add frame editing and timeline UI.
 - [ ] Prepare the data model for eventual frame × layer editing.
 
