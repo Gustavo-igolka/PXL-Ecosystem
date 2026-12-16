@@ -6,7 +6,7 @@ PXL-Ecosystem contains the PXL language, its execution and rendering engine, the
 
 ## Repository status
 
-The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. PCS 3.0 integration, project serialization and animation are still pending.
+The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. A minimal PCS 3.0 Alpha page already uses the shared parser and runtime, including PXL 2.0 fallback. The full editor workflow, project serialization and animation are still pending.
 
 ## Legacy reference
 
