@@ -1,6 +1,6 @@
 # PXL Ecosystem Roadmap
 
-Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 grammar is frozen and the front-end pipeline is underway.
+Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 grammar, front end, semantic analysis and initial AST runtime are implemented. Runtime and integration validation are ongoing.
 
 ## Foundation
 
