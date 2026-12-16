@@ -26,7 +26,7 @@ The original source remains in [Gustavo-igolka/gamesbor](https://github.com/Gust
 
 ## Compatibility policy
 
-A source file without a version declaration is intended to retain PXL 2.0 behavior. PXL 3.0 programs will explicitly declare `VERSION 3.0`. The exact grammar and runtime contract must be finalized before implementation.
+A source file without a version declaration is intended to retain PXL 2.0 behavior. PXL 3.0 programs will explicitly declare `VERSION 3.0`. The initial PXL 3.0 grammar and runtime contract are frozen in [PXL 3.0 frozen decisions](specification/PXL-3.0-DECISIONS.md); further language changes require an explicit specification revision.
 
 ## Development principles
 
