@@ -110,7 +110,7 @@ function execute(){
   const r=parsed.program;
   canvas.width=r.w;canvas.height=r.h;
   renderPxl2(ctx,r);
-  $('dimensions').textContent=r.w+' × '+r.h+' px · PXL 2.0 / PXL 3.0 · прозрачный фон';
+  $('dimensions').textContent=r.w+' × '+r.h+' px · PXL 2.0 compatibility · прозрачный фон';
   $('result').textContent='PXL 2.0 · команд рисования: '+r.ops.length+' (всего команд: '+r.commandCount+')';
   status('PXL 2.0 выполнен. Ошибок нет.');return true;
 }
