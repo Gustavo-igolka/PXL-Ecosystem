@@ -166,7 +166,7 @@ test("PXL 2.0 compatibility: comments remain ignored", () => {
 
 
 test("source pipeline: PXL 3.0 enforces the shared 100000-character limit", () => {
-  const result = parsePxlSource("VERSION 3.0\\n" + " ".repeat(100000));
+  const result = parsePxlSource("VERSION 3.0\n" + " ".repeat(100000));
   assert.equal(result.version, "3.0");
   assert.equal(result.error?.code, "E001");
   assert.equal(result.error?.line, 0);
