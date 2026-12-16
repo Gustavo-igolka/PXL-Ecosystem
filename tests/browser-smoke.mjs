@@ -171,9 +171,10 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   failures.length = 0;
   await page.goto("http://127.0.0.1:4173/apps/pcs-3.0-alpha2.html", { waitUntil: "load" });
-  await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
+  await page.waitForFunction(() => /Совместный режим/.test(document.getElementById("status")?.textContent || ""));
   assert.equal(await page.locator("#workspace").getAttribute("data-mode"), "split");
   assert.equal(await page.locator("#preview").evaluate(el => el.width), 32);
+  assert.match(await page.locator("#result").innerText(), /PXL 3.0 выполнен/);
   assert.equal(failures.length, 0, "PCS Alpha 2 page errors: " + failures.join("; "));
   console.log("PASS pcs-3.0-alpha2.html — initial shared workspace and PXL 3.0 render");
 
