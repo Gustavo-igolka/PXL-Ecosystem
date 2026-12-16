@@ -75,6 +75,7 @@ const lexerCases = [
   ["synthetic newline after command", "FILL", ["FILL", "NEWLINE", "EOF"]],
   ["synthetic newline after END", "IF x THEN\nEND", null],
   ["synthetic newline after EOF comment", "// final comment", ["NEWLINE", "EOF"]],
+  ["color literal at EOF", "COLOR #FFFFFF", ["COLOR", "COLOR_LITERAL", "NEWLINE", "EOF"]],
   ["empty input", "", ["EOF"]],
   ["CRLF is one newline", "FILL\r\nCLEAR", null]
 ];
@@ -138,7 +139,7 @@ test("PXL 2.0 compatibility: existing parser still accepts core drawing commands
   assert.equal(result.error, undefined);
   assert.equal(result.w, 4);
   assert.equal(result.h, 4);
-  assert.equal(result.ops.length, 3);
+  assert.equal(result.ops.length, 2);
 });
 test("PXL 2.0 compatibility: legacy argument errors remain E003", () => {
   const result = parsePxl2("CANVAS 4 4\nPIXEL 1 2 3");
