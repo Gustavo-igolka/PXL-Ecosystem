@@ -39,8 +39,15 @@ class TypeVariable {
 
 function rootType(type) {
   if (!(type instanceof TypeVariable)) return type;
-  if (type.parent !== type) type.parent = rootType(type.parent);
-  return type.parent;
+  if (type.parent !== type) {
+    type.parent = rootType(type.parent);
+    return type.parent;
+  }
+  if (type.type !== null) {
+    type.type = rootType(type.type);
+    return type.type;
+  }
+  return type;
 }
 
 class Scope {
