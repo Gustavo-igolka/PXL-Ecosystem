@@ -75,3 +75,33 @@ test("runtime: integer overflow is rejected", () => {
   const result = run("CANVAS 1, 1\\nVAR a = 9007199254740991\\nVAR b = a + 1");
   assert.equal(result.error?.code, "RUN010");
 });
+
+test("runtime: LINE clips to the canvas", () => {
+  const result = run("CANVAS 3, 1\\nLINE -4, 0, 4, 0");
+  assert.equal(result.error, null);
+  for (let x = 0; x < 3; x++) assert.deepEqual(pixel(result, x, 0), [0, 0, 0, 255]);
+});
+test("runtime: OUTLINE draws only the border", () => {
+  const result = run("CANVAS 3, 3\\nOUTLINE 0, 0, 2, 2");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 1, 1), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(result, 2, 2), [0, 0, 0, 255]);
+});
+test("runtime: CIRCLE fills an integer disk", () => {
+  const result = run("CANVAS 3, 3\\nCIRCLE 1, 1, 1");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 1, 1), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(result, 0, 1), [0, 0, 0, 255]);
+});
+test("runtime: ERASE makes a pixel transparent", () => {
+  const result = run("CANVAS 1, 1\\nFILL\\nERASE 0, 0");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+});
+test("runtime: descending FOR range executes zero iterations", () => {
+  const result = run("CANVAS 1, 1\\nFOR i IN 3..1\\nPIXEL 0, 0\\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 0, 0), [0, 0, 0, 0]);
+});
