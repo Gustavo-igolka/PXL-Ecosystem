@@ -358,10 +358,10 @@ function execute(){
   $('result').textContent='PXL 2.0 · команд рисования: '+r.ops.length+' (всего команд: '+r.commandCount+')';
   status('PXL 2.0 выполнен. Ошибок нет.');return true;
 }
-$('run').onclick=execute;$('clear').onclick=()=>{canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);$('result').textContent='Холст очищен.';status('Холст очищен.')};
+$('run').onclick=execute;$('clear').onclick=()=>{if(manualMode&&manualPixels){manualPixels.fill(0);renderManual()}else{canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}$('result').textContent='Холст очищен.';status('Холст очищен.')};
 $('sample').onclick=()=>{code.value='VERSION 3.0\nCANVAS 32, 32\nCOLOR #FFCC66\nRECT 8, 5, 23, 23\nCOLOR #222222\nPIXEL 13, 12\nPIXEL 19, 12\nLINE 13, 19, 19, 19\nCOLOR #E86B75\nRECT 14, 24, 18, 27';execute()};
 $('export').onclick=()=>{const scale=Math.max(1,Math.min(16,Math.floor(4096/Math.max(canvas.width,canvas.height))));const out=document.createElement('canvas');out.width=canvas.width*scale;out.height=canvas.height*scale;const outCtx=out.getContext('2d');outCtx.imageSmoothingEnabled=false;outCtx.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement('a');a.download='pixel-command.png';a.href=out.toDataURL('image/png');a.click()};
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);status(msg)}catch(e){let ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();status(msg)}}
 $('copyAI').onclick=()=>copyText(aiPrompt,'Инструкция для нейросети скопирована.');$('copyPrompt').onclick=()=>{copyText(aiPrompt,'Инструкция для нейросети скопирована.')};$('copyCode').onclick=()=>copyText(code.value,'Команды скопированы.');
-$('home').onclick=()=>location.href='../index.html';execute();
+$('home').onclick=()=>location.href='../index.html';execute();enterSplitMode();
 </script></body></html>
