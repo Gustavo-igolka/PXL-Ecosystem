@@ -237,7 +237,7 @@ class Pxl3Runtime {
     }
   }
 
-  evaluate(node, env, depth = 1) {
+  checkedInteger(value, node) {\n    if (!Number.isSafeInteger(value)) this.fail("RUN010", node, "Результат выходит за безопасный диапазон целых чисел.");\n    return value;\n  }\n\n  evaluate(node, env, depth = 1) {
     this.tick(node);
     if (depth > 50) this.fail("RUN009", node, "Превышена глубина выражения (50).");
     switch (node.type) {
@@ -262,11 +262,11 @@ class Pxl3Runtime {
         if (node.operator === "OR" && left !== 0) return 1;
         const right = this.evaluate(node.right, env, depth + 1);
         switch (node.operator) {
-          case "PLUS": return left + right;
-          case "MINUS": return left - right;
-          case "STAR": return left * right;
-          case "SLASH": return Math.trunc(left / right);
-          case "PERCENT": return left % right;
+          case "PLUS": return this.checkedInteger(left + right, node);
+          case "MINUS": return this.checkedInteger(left - right, node);
+          case "STAR": return this.checkedInteger(left * right, node);
+          case "SLASH":\n            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");\n            return this.checkedInteger(Math.trunc(left / right), node);
+          case "PERCENT":\n            if (right === 0) this.fail("RUN013", node, "Деление на ноль.");\n            return this.checkedInteger(left % right, node);
           case "EQ": return left === right ? 1 : 0;
           case "NE": return left !== right ? 1 : 0;
           case "LT": return left < right ? 1 : 0;
