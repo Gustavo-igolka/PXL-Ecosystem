@@ -5,13 +5,16 @@
 </style></head><body>
 <header><button id="home" title="На главную">⌂</button><div class="brand">PXL ECOSYSTEM <b>/ PCS 3.0 ALPHA</b></div><div class="grow"></div><button id="copyPrompt">ИИ-инструкция</button><button id="export">PNG</button></header>
 <main><section class="panel"><h2>Текстовые команды</h2><div class="sub">Пиши или вставляй команды. Каждая строка выполняется сверху вниз. Холст прозрачный, пока пиксели не закрашены.</div>
-<textarea id="code" class="editor" spellcheck="false" aria-label="Команды рисования">CANVAS 32 32
-COLOR #ffcc66
-RECT 8 5 15 13
+<textarea id="code" class="editor" spellcheck="false" aria-label="Команды рисования">VERSION 3.0
+CANVAS 32, 32
+COLOR #FFCC66
+RECT 8, 5, 23, 23
 COLOR #222222
-PIXEL 10 8
-PIXEL 13 8
-LINE 9 15 14 15</textarea>
+PIXEL 13, 12
+PIXEL 19, 12
+LINE 13, 19, 19, 19
+COLOR #E86B75
+RECT 14, 24, 18, 27</textarea>
 <div class="actions"><button class="primary" id="run">▶ Выполнить</button><button id="clear">Очистить холст</button><button id="sample">Пример</button><button id="copyCode">Копировать код</button></div><div id="status" class="status">Готов к выполнению.</div>
 <div class="prompt"><h2>Инструкция для нейросети</h2><div class="sub">Скопируй этот текст и отправь модели. Она должна вернуть только команды для рисунка.</div><textarea id="promptText" readonly></textarea><div class="actions"><button class="primary" id="copyAI">Скопировать инструкцию для ИИ</button></div></div></section>
 <section class="panel"><h2>Предпросмотр</h2><div class="sub" id="dimensions">32 × 32 px · прозрачный фон</div><div class="canvasWrap"><canvas id="preview" width="32" height="32"></canvas></div><div class="status" id="result">Изображение ещё не создано.</div><h2 style="margin-top:17px">Доступные команды</h2><div class="help">
@@ -19,7 +22,8 @@ LINE 9 15 14 15</textarea>
 </section></main><div class="foot">Координаты начинаются с 0. Цвета — HEX. Незатронутые области остаются прозрачными. Максимум 512 × 512 пикселей.</div>
 <script type="module">
 import { renderPxl2 } from "../src/core/pxl2-renderer.js";
-import { parsePxl2 } from "../src/core/pxl2-parser.js";
+import { parsePxlSource } from "../src/core/pxl-parser.js";
+import { executePxl3 } from "../src/core/pxl3-runtime.js";
 const $=id=>document.getElementById(id), code=$('code'), canvas=$('preview'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 const aiPrompt=`Ты — генератор пиксельной графики для Pixel Command Studio.
 
