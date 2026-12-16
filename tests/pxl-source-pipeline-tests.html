@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PXL Source Pipeline Tests</title>
+<style>body{font:14px system-ui;background:#101522;color:#edf1ff;margin:24px}pre{white-space:pre-wrap;background:#1a2335;padding:14px;border-radius:8px}.pass{color:#83e0a5}.fail{color:#ff8796}</style>
+</head>
+<body>
+<h1>PXL Source Pipeline — tests</h1><p id="summary">Running…</p><pre id="results"></pre>
+<script type="module">
+import { parsePxlSource } from "../src/core/pxl-parser.js";
+const cases=[
+ ["no header uses unchanged PXL 2 parser", "CANVAS 4 4\nPIXEL 1 1", r=>r.version==="2.0"&&!r.error&&r.program.w===4],
+ ["VERSION 3.0 uses PXL 3 parser", "VERSION 3.0\nCANVAS 4, 4\nPIXEL 1, 1", r=>r.version==="3.0"&&!r.error&&r.program.type==="Program"],
+ ["explicit VERSION 2.0 returns E024", "VERSION 2.0\nCANVAS 4 4", r=>r.error?.code==="E024"&&r.error.line===1],
+ ["PXL 3 lexical errors are surfaced", "VERSION 3.0\nPIXEL 1, !", r=>r.version==="3.0"&&r.error?.phase==="lexer"],
+ ["PXL 3 syntax errors are surfaced", "VERSION 3.0\nPIXEL 1 2", r=>r.version==="3.0"&&r.error?.phase==="parser"],
+ ["PXL 2 syntax remains legacy", "CANVAS 4, 4", r=>r.version==="2.0"&&r.error?.code==="E003"]
+];
+const lines=[];let passed=0;
+for(const [name,source,check] of cases){const result=parsePxlSource(source);const ok=check(result);if(ok)passed++;lines.push((ok?"PASS ":"FAIL ")+name+(ok?"":" — "+JSON.stringify(result.error||result.program)));}
+document.getElementById("summary").textContent=passed+"/"+cases.length+" tests passed";
+document.getElementById("summary").className=passed===cases.length?"pass":"fail";
+document.getElementById("results").textContent=lines.join("\n");
+</script>
+</body></html>
