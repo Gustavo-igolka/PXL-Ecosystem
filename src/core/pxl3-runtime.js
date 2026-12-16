@@ -248,7 +248,12 @@ class Pxl3Runtime {
     }
   }
 
-  checkedInteger(value, node) {\n    if (!Number.isSafeInteger(value)) this.fail("RUN010", node, "Результат выходит за безопасный диапазон целых чисел.");\n    return value;\n  }\n\n  evaluate(node, env, depth = 1) {
+  checkedInteger(value, node) {
+    if (!Number.isSafeInteger(value)) this.fail("RUN010", node, "Результат выходит за безопасный диапазон целых чисел.");
+    return value;
+  }
+
+  evaluate(node, env, depth = 1) {
     this.tick(node);
     if (depth > 50) this.fail("RUN009", node, "Превышена глубина выражения (50).");
     switch (node.type) {
