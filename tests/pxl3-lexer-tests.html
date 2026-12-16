@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PXL 3.0 Lexer Tests</title>
+<style>
+body{font:14px system-ui;background:#101522;color:#edf1ff;margin:24px}
+h1{font-size:20px}pre{white-space:pre-wrap;background:#1a2335;padding:14px;border-radius:8px}
+.pass{color:#83e0a5}.fail{color:#ff8796}
+</style>
+</head>
+<body>
+<h1>PXL 3.0 Lexer — browser test suite</h1>
+<p id="summary">Running…</p>
+<pre id="results"></pre>
+<script type="module">
+import { lexPxl3 } from "../src/core/pxl3-lexer.js";
+
+const cases = [
+  ["basic drawing tokens", "CANVAS 32, 32\nPIXEL 1, 2", r =>
+    r.tokens.map(t=>t.type).join(" ") === "CANVAS INTEGER COMMA INTEGER NEWLINE PIXEL INTEGER COMMA INTEGER NEWLINE EOF"],
+  ["color literal normalized", "COLOR #ff00aA", r =>
+    r.tokens[1].type === "COLOR_LITERAL" && r.tokens[1].value === "#FF00AA"],
+  ["longest-match operators", "a<=b AND c!=d OR e..f", r =>
+    r.tokens.map(t=>t.type).join(" ") === "IDENTIFIER LTE IDENTIFIER AND IDENTIFIER NE IDENTIFIER OR IDENTIFIER RANGE IDENTIFIER NEWLINE EOF"],
+  ["line comment keeps newline", "PIXEL 1, 2 // note\nFILL", r =>
+    r.tokens.filter(t=>t.type==="NEWLINE").length === 2],
+  ["CRLF is one newline", "FILL\r\nCLEAR", r =>
+    r.tokens.filter(t=>t.type==="NEWLINE").length === 2 && r.tokens[3].line === 2],
+  ["synthetic newline after command", "FILL", r =>
+    r.tokens.map(t=>t.type).join(" ") === "FILL NEWLINE EOF"],
+  ["synthetic newline after END", "IF x THEN\nEND", r =>
+    r.tokens[r.tokens.length-2].type === "NEWLINE"],
+  ["synthetic newline after EOF comment", "// final comment", r =>
+    r.tokens.map(t=>t.type).join(" ") === "NEWLINE EOF"],
+  ["empty input has no synthetic newline", "", r =>
+    r.tokens.map(t=>t.type).join(" ") === "EOF"],
+  ["lowercase identifier", "my_var_2", r =>
+    r.tokens[0].type === "IDENTIFIER" && r.tokens[0].value === "my_var_2"],
+  ["reject uppercase unknown word", "Canvas 32, 32", r =>
+    r.error && r.error.code === "LEX001" && r.error.line === 1 && r.error.column === 1],
+  ["reject malformed color", "COLOR #FFF", r =>
+    r.error && r.error.code === "LEX001"],
+  ["reject lone exclamation", "a ! b", r =>
+    r.error && r.error.code === "LEX001"]
+];
+
+const output=[];
+let passed=0;
+for(const [name,source,check] of cases){
+  const result=lexPxl3(source);
+  const ok=check(result);
+  if(ok) passed++;
+  output.push((ok?"PASS ":"FAIL ")+name+(ok?"":" — "+JSON.stringify(result.error||result.tokens)));
+}
+document.getElementById("summary").textContent=passed+"/"+cases.length+" tests passed";
+document.getElementById("summary").className=passed===cases.length?"pass":"fail";
+document.getElementById("results").textContent=output.join("\n");
+</script>
+</body>
+</html>
