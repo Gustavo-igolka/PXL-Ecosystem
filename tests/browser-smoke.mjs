@@ -111,6 +111,12 @@ try {
   await page.mouse.move(manualBox.x + 75, manualBox.y + 75);
   await page.mouse.up();
 
+  const manualDownloadPromise = page.waitForEvent("download");
+  await page.locator("#saveProject").click();
+  const manualDownload = await manualDownloadPromise;
+  const manualDownloadPath = await manualDownload.path();
+  const manualSavedProject = JSON.parse(await fs.promises.readFile(manualDownloadPath, "utf8"));
+
   await page.locator("#manualConvert").click();
   await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
   const generatedSource = await page.locator("#code").inputValue();
@@ -118,6 +124,7 @@ try {
   assert.match(generatedSource, /PIXEL 4, 5/);
   assert.match(generatedSource, /RECT 1, 1, 3, 1/);
   assert.match(generatedSource, /RECT 6, 6, 7, 7/);
+  assert.equal(manualSavedProject.source, generatedSource, "saving in manual mode must serialize the visible raster");
 
   console.log("PASS pcs-3.0-alpha.html — manual pixel converted to PXL 3.0");
 
@@ -155,6 +162,11 @@ try {
   assert.equal(savedProject.source, projectSource);
   assert.equal(savedProject.metadata.name, "Browser roundtrip");
   console.log("PASS pcs-3.0-alpha.html — .pxl project saved with source and metadata");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(hasHorizontalOverflow, false, "PCS header and workspace must fit a narrow mobile viewport");
+  console.log("PASS pcs-3.0-alpha.html — project controls fit a mobile viewport");
 
 } finally {
   if (browser) await browser.close();
