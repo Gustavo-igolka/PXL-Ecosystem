@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PXL 3.0 Parser Tests</title>
+<style>body{font:14px system-ui;background:#101522;color:#edf1ff;margin:24px}pre{white-space:pre-wrap;background:#1a2335;padding:14px;border-radius:8px}.pass{color:#83e0a5}.fail{color:#ff8796}</style>
+</head>
+<body>
+<h1>PXL 3.0 Parser — tests</h1><p id="summary">Running…</p><pre id="results"></pre>
+<script type="module">
+import { lexPxl3 } from "../src/core/pxl3-lexer.js";
+import { parsePxl3 } from "../src/core/pxl3-parser.js";
+function parse(source){const lex=lexPxl3(source);return lex.error?{error:lex.error}:parsePxl3(lex.tokens)}
+const cases=[
+ ["simple drawing program", "CANVAS 16, 16\nCOLOR #FF0000\nPIXEL 1, 2", r=>!r.error&&r.ast.body.length===3],
+ ["VAR and assignment", "VAR x = 4\nx = x + 1", r=>!r.error&&r.ast.body[0].type==="VariableDeclaration"&&r.ast.body[1].type==="Assignment"],
+ ["IF with ELSEIF and ELSE", "IF x == 1 THEN\nPIXEL 1, 1\nELSEIF x == 2 THEN\nPIXEL 2, 2\nELSE\nCLEAR\nEND", r=>!r.error&&r.ast.body[0].branches.length===2&&r.ast.body[0].elseBody.length===1],
+ ["FOR with negative bound", "FOR i IN -2..3\nPIXEL i, 0\nEND", r=>!r.error&&r.ast.body[0].type==="ForStatement"],
+ ["procedure and CALL", "FUNC draw(x, y)\nPIXEL x, y\nEND\nCALL draw(1, 2)", r=>!r.error&&r.ast.body[0].type==="FunctionDeclaration"&&r.ast.body[1].type==="CallStatement"],
+ ["NOT binds around equality", "IF NOT x == 5 THEN\nFILL\nEND", r=>!r.error&&r.ast.body[0].branches[0].condition.type==="UnaryExpression"&&r.ast.body[0].branches[0].condition.argument.operator==="EQ"],
+ ["mixed comparison is accepted", "VAR x = a < b == c", r=>!r.error&&r.ast.body[0].initializer.operator==="EQ"],
+ ["comparison chain is rejected", "VAR x = a < b < c", r=>!!r.error],
+ ["equality chain is rejected", "VAR x = a == b == c", r=>!!r.error],
+ ["expression-level call is rejected", "VAR x = draw(1)", r=>!!r.error],
+ ["nested FUNC is rejected", "IF x THEN\nFUNC f()\nEND\nEND", r=>!!r.error],
+ ["missing END is rejected", "IF x THEN\nFILL", r=>!!r.error]
+];
+const lines=[];let passed=0;
+for(const [name,source,check] of cases){const result=parse(source);const ok=check(result);if(ok)passed++;lines.push((ok?"PASS ":"FAIL ")+name+(ok?"":" — "+JSON.stringify(result.error||result.ast)));}
+document.getElementById("summary").textContent=passed+"/"+cases.length+" tests passed";
+document.getElementById("summary").className=passed===cases.length?"pass":"fail";
+document.getElementById("results").textContent=lines.join("\n");
+</script>
+</body></html>
