@@ -160,9 +160,14 @@ class Pxl3Runtime {
 
   drawCommand(node, env) {
     const cmd = node.command;
-    const args = node.arguments.map(arg => this.evaluate(arg, env));
+    // Enforce graphics-command ordering before evaluating its arguments.
     if (cmd === "CANVAS") {
       if (this.canvas) this.fail("RUN004", node, "CANVAS можно объявить только один раз.");
+    } else {
+      this.requireCanvas(node);
+    }
+    const args = node.arguments.map(arg => this.evaluate(arg, env));
+    if (cmd === "CANVAS") {
       const [width, height] = args;
       if (!Number.isInteger(width) || !Number.isInteger(height) ||
           width < 1 || height < 1 || width > MAX_CANVAS_SIDE || height > MAX_CANVAS_SIDE) {
@@ -174,7 +179,6 @@ class Pxl3Runtime {
       return;
     }
 
-    this.requireCanvas(node);
     switch (cmd) {
       case "COLOR":
         this.color = args[0];
