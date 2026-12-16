@@ -92,7 +92,6 @@ class Pxl3Runtime {
   }
 
   putPixel(x, y, color = this.color) {
-    this.tick(null);
     if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const i = this.index(x, y);
     this.canvas[i] = parseInt(color.slice(1, 3), 16);
@@ -102,14 +101,12 @@ class Pxl3Runtime {
   }
 
   clearPixel(x, y) {
-    this.tick(null);
     if (!this.canvas || x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const i = this.index(x, y);
     this.canvas[i] = this.canvas[i + 1] = this.canvas[i + 2] = this.canvas[i + 3] = 0;
   }
 
   clearAll() {
-    this.tick(null, this.width * this.height);
     this.canvas.fill(0);
   }
 
@@ -372,6 +369,7 @@ class Pxl3Runtime {
     if (this.callDepth >= MAX_CALL_DEPTH) {
       this.fail("RUN012", node, "Превышена глубина стека процедур (100).");
     }
+    this.tick(node); // A procedure invocation is charged separately from its CALL statement.
     const args = node.arguments.map(arg => this.evaluate(arg, callerEnv));
     this.callDepth += 1;
     const local = new Environment(this.global);
