@@ -119,7 +119,8 @@ export function lexPxl3(source) {
 
     if (char === "#") {
       const match = source.slice(offset).match(/^#[0-9a-fA-F]{6}/);
-      const next = match ? source[offset + match[0].length] : "";
+      const nextOffset = match ? offset + match[0].length : source.length;
+      const next = nextOffset < source.length ? source[nextOffset] : "";
       if (!match || /[A-Za-z0-9_]/.test(next)) {
         return fail("Некорректный цвет. Ожидается формат #RRGGBB.");
       }
