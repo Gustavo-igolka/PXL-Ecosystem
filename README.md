@@ -8,9 +8,13 @@ PXL-Ecosystem contains the PXL language, its execution and rendering engine, the
 
 The repository is in active PXL 3.0 engine development. The version selector, lexer, parser, semantic analyzer and initial AST-walker runtime are implemented in `src/core`. The PXL 2.0 compatibility parser and renderer remain isolated. A PCS 3.0 Alpha page uses the shared parser and runtime, including PXL 2.0 fallback. It now includes a manual pixel editor with pencil, eraser, line, rectangle and circle tools; manual drawings can be converted into compact PXL 3.0 source. PCS Alpha can now save and open versioned `.pxl` project files containing editable source and metadata. The file format is documented in `specification/PXL-PROJECT-FORMAT.md`. Animation and the full editor workflow remain pending.
 
-## Try PCS Alpha
+## Try PCS 3.0
 
-[Open Pixel Command Studio 3.0 Alpha](https://gustavo-igolka.github.io/PXL-Ecosystem/apps/pcs-3.0-alpha.html) — use the code editor or switch to manual drawing and convert the raster into PXL 3.0 source.
+[Open PCS 3.0 Alpha 2](https://gustavo-igolka.github.io/PXL-Ecosystem/apps/pcs-3.0-alpha2.html) — the redesigned workspace with Code / Shared / Drawing modes and Stock, Dark, Light, Minimal and PXL Style appearances.
+
+[Open PCS 3.0 Alpha 1](https://gustavo-igolka.github.io/PXL-Ecosystem/apps/pcs-3.0-alpha1.html) — the preserved first Alpha workspace.
+
+The original Alpha entry point remains available at [pcs-3.0-alpha.html](https://gustavo-igolka/PXL-Ecosystem/apps/pcs-3.0-alpha.html) for compatibility.
 
 ## Legacy reference
 
