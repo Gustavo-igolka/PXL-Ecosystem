@@ -15,7 +15,8 @@ const ERROR_MESSAGES = Object.freeze({
   SEM011: "Превышена максимальная вложенность управляющих блоков (10).",
   SEM012: "Превышено максимальное число процедур (200).",
   SEM013: "Превышено максимальное число одновременно активных переменных (500).",
-  SEM014: "Повторяющееся имя параметра процедуры."
+  SEM014: "Повторяющееся имя параметра процедуры.",
+  SEM015: "Процедура может прочитать глобальную переменную до её инициализации."
 });
 
 class SemanticFailure {
@@ -80,6 +81,9 @@ class SemanticAnalyzer {
     this.functions = new Map();
     this.callEdges = new Map();
     this.currentFunction = null;
+    this.currentTopLevelIndex = -1;
+    this.topLevelCalls = [];
+    this.functionGlobalReads = new Map();
     this.nextTypeId = 1;
   }
 
@@ -127,7 +131,9 @@ class SemanticAnalyzer {
       type,
       readonly: Boolean(options.readonly),
       kind: options.kind || "variable",
-      node
+      node,
+      scope,
+      declarationOrder: scope === this.globalScope ? this.currentTopLevelIndex : null
     };
     scope.symbols.set(name, symbol);
     if (scope.activeCount() > 500) {
@@ -174,8 +180,10 @@ class SemanticAnalyzer {
 
       // Globals are initialized in source order. Function declarations are hoisted,
       // but top-level variable initializers are deliberately not hoisted.
-      for (const node of this.ast.body) {
+      for (let index = 0; index < this.ast.body.length; index += 1) {
+        const node = this.ast.body[index];
         if (node.type !== "FunctionDeclaration") {
+          this.currentTopLevelIndex = index;
           this.analyzeStatement(node, this.globalScope, 0);
         }
       }
@@ -187,6 +195,7 @@ class SemanticAnalyzer {
       }
 
       this.rejectRecursiveCalls();
+      this.validateTopLevelCalls();
 
       return { ast: this.ast, error: null };
     } catch (error) {
@@ -201,6 +210,7 @@ class SemanticAnalyzer {
     const previousFunction = this.currentFunction;
     this.currentFunction = fn.name;
     const scope = new Scope(this.globalScope, "function");
+    this.functionGlobalReads.set(fn.name, new Set());
 
     for (let i = 0; i < fn.declaration.parameters.length; i += 1) {
       this.declare(
@@ -316,6 +326,40 @@ class SemanticAnalyzer {
         target: node.name,
         node
       });
+    } else {
+      this.topLevelCalls.push({
+        target: node.name,
+        node,
+        order: this.currentTopLevelIndex
+      });
+    }
+  }
+
+  validateTopLevelCalls() {
+    const dependencyCache = new Map();
+    const dependenciesFor = name => {
+      if (dependencyCache.has(name)) return dependencyCache.get(name);
+      const dependencies = new Set(this.functionGlobalReads.get(name) || []);
+      for (const edge of this.callEdges.get(name) || []) {
+        for (const dependency of dependenciesFor(edge.target)) {
+          dependencies.add(dependency);
+        }
+      }
+      dependencyCache.set(name, dependencies);
+      return dependencies;
+    };
+
+    for (const call of this.topLevelCalls) {
+      for (const dependency of dependenciesFor(call.target)) {
+        if (dependency.declarationOrder > call.order) {
+          this.fail(
+            "SEM015",
+            call.node,
+            "Вызов процедуры '" + call.target + "' может прочитать глобальную переменную '" +
+              dependency.name + "' до её инициализации."
+          );
+        }
+      }
     }
   }
 
@@ -335,6 +379,9 @@ class SemanticAnalyzer {
       case "Identifier": {
         const symbol = scope.resolve(node.name);
         if (!symbol) this.fail("SEM001", node, "Переменная '" + node.name + "' не объявлена.");
+        if (this.currentFunction && symbol.scope === this.globalScope) {
+          this.functionGlobalReads.get(this.currentFunction).add(symbol);
+        }
         return { type: rootType(symbol.type), constant: undefined };
       }
 
