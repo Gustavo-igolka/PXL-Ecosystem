@@ -121,51 +121,85 @@ class Pxl3Runtime {
   }
 
   drawLine(x0, y0, x1, y1, node) {
+    // Use exact integer arithmetic while clipping: subtracting opposite safe-integer
+    // endpoints can exceed Number.MAX_SAFE_INTEGER and corrupt the intersection.
+    let ax = BigInt(x0);
+    let ay = BigInt(y0);
+    let bx = BigInt(x1);
+    let by = BigInt(y1);
+    const maxX = BigInt(this.width - 1);
+    const maxY = BigInt(this.height - 1);
+
+    const roundRatio = (numerator, denominator) => {
+      if (denominator < 0n) {
+        numerator = -numerator;
+        denominator = -denominator;
+      }
+      let quotient = numerator / denominator;
+      let remainder = numerator % denominator;
+      if (remainder < 0n) {
+        quotient -= 1n;
+        remainder += denominator;
+      }
+      // Match Math.round's tie direction (toward positive infinity).
+      if (2n * remainder >= denominator) quotient += 1n;
+      return quotient;
+    };
     const code = (x, y) =>
-      (x < 0 ? 1 : x >= this.width ? 2 : 0) |
-      (y < 0 ? 4 : y >= this.height ? 8 : 0);
-    let a = code(x0, y0);
-    let b = code(x1, y1);
+      (x < 0n ? 1 : x > maxX ? 2 : 0) |
+      (y < 0n ? 4 : y > maxY ? 8 : 0);
+
+    let a = code(ax, ay);
+    let b = code(bx, by);
+    let clipIterations = 0;
     while (true) {
       if (!(a | b)) break;
       if (a & b) return;
+      if (++clipIterations > 16) {
+        this.fail("RUN015", node, "Не удалось безопасно обрезать отрезок LINE.");
+      }
       const outside = a || b;
       let x, y;
       if (outside & 8) {
-        y = this.height - 1;
-        x = x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+        y = maxY;
+        x = roundRatio(ax * (by - ay) + (bx - ax) * (y - ay), by - ay);
       } else if (outside & 4) {
-        y = 0;
-        x = x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+        y = 0n;
+        x = roundRatio(ax * (by - ay) + (bx - ax) * (y - ay), by - ay);
       } else if (outside & 2) {
-        x = this.width - 1;
-        y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+        x = maxX;
+        y = roundRatio(ay * (bx - ax) + (by - ay) * (x - ax), bx - ax);
       } else {
-        x = 0;
-        y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+        x = 0n;
+        y = roundRatio(ay * (bx - ax) + (by - ay) * (x - ax), bx - ax);
       }
-      x = Math.round(x);
-      y = Math.round(y);
-      if (outside === a) { x0 = x; y0 = y; a = code(x0, y0); }
-      else { x1 = x; y1 = y; b = code(x1, y1); }
+      if (outside === a) {
+        ax = x;
+        ay = y;
+        a = code(ax, ay);
+      } else {
+        bx = x;
+        by = y;
+        b = code(bx, by);
+      }
     }
 
-    x0 = clamp(x0, 0, this.width - 1);
-    y0 = clamp(y0, 0, this.height - 1);
-    x1 = clamp(x1, 0, this.width - 1);
-    y1 = clamp(y1, 0, this.height - 1);
-    const dx = Math.abs(x1 - x0);
-    this.chargeRasterWork(Math.max(dx, Math.abs(y1 - y0)) + 1, node);
-    const sx = x0 < x1 ? 1 : -1;
-    const dy = -Math.abs(y1 - y0);
-    const sy = y0 < y1 ? 1 : -1;
+    let x0c = Number(ax);
+    let y0c = Number(ay);
+    const x1c = Number(bx);
+    const y1c = Number(by);
+    const dx = Math.abs(x1c - x0c);
+    this.chargeRasterWork(Math.max(dx, Math.abs(y1c - y0c)) + 1, node);
+    const sx = x0c < x1c ? 1 : -1;
+    const dy = -Math.abs(y1c - y0c);
+    const sy = y0c < y1c ? 1 : -1;
     let error = dx + dy;
     while (true) {
-      this.putPixel(x0, y0);
-      if (x0 === x1 && y0 === y1) break;
+      this.putPixel(x0c, y0c);
+      if (x0c === x1c && y0c === y1c) break;
       const twice = 2 * error;
-      if (twice >= dy) { error += dy; x0 += sx; }
-      if (twice <= dx) { error += dx; y0 += sy; }
+      if (twice >= dy) { error += dy; x0c += sx; }
+      if (twice <= dx) { error += dx; y0c += sy; }
     }
   }
 
