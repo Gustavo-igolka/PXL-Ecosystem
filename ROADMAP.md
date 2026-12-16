@@ -23,12 +23,12 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 4. [x] Add a dialect-aware source parsing entry point.
 5. [ ] Run the browser test suites for version selection, lexer, parser, semantic analysis and source dispatch.
 6. [ ] Re-run all 27 PXL 2.0 golden fixtures after front-end integration.
-- [x] Add a Node.js core regression suite and GitHub Actions CI (52/52 tests passing on the latest run).
+- [x] Add a Node.js core regression suite and GitHub Actions CI.
 7. [x] Add semantic analysis: declarations, types, scopes and deterministic diagnostics.
 8. [x] Add static function call-graph validation and recursion rejection.
-9. [ ] Implement the AST-walker runtime and drawing API.
-10. [ ] Add the 100,000-tick budget and structural resource guards.
-11. [ ] Add runtime tests for drawing, variables, expressions, conditions, loops and procedures.
+9. [x] Implement the AST-walker runtime and drawing API.
+10. [x] Add the 100,000-tick budget, raster-work budget and structural resource guards.
+11. [x] Add runtime tests for drawing, variables, expressions, conditions, loops, procedures and clipping edge cases.
 12. [ ] Integrate the shared engine into PCS 3.0 Alpha.
 
 ## Artistic language features
