@@ -84,6 +84,7 @@ class SemanticAnalyzer {
     this.currentTopLevelIndex = -1;
     this.topLevelCalls = [];
     this.functionGlobalDependencies = new Map();
+    this.suppressConstantErrors = 0;
     this.nextTypeId = 1;
   }
 
@@ -420,17 +421,30 @@ class SemanticAnalyzer {
 
   inferBinary(node, scope, depth) {
     const left = this.inferExpression(node.left, scope, depth + 1);
-    const right = this.inferExpression(node.right, scope, depth + 1);
     const operator = node.operator;
+    const shortCircuits = (operator === "AND" && left.constant === 0) ||
+      (operator === "OR" && left.constant !== undefined && left.constant !== 0);
+    let right;
+    if (shortCircuits) {
+      this.suppressConstantErrors += 1;
+      try {
+        right = this.inferExpression(node.right, scope, depth + 1);
+      } finally {
+        this.suppressConstantErrors -= 1;
+      }
+    } else {
+      right = this.inferExpression(node.right, scope, depth + 1);
+    }
 
     if (["PLUS", "MINUS", "STAR", "SLASH", "PERCENT"].includes(operator)) {
       this.requireType(left.type, TYPE_INT, node.left);
       this.requireType(right.type, TYPE_INT, node.right);
       if (operator === "SLASH" || operator === "PERCENT") {
-        if (right.constant === 0) this.fail("SEM009", node.right);
+        if (right.constant === 0 && this.suppressConstantErrors === 0) this.fail("SEM009", node.right);
       }
       let constant;
-      if (left.constant !== undefined && right.constant !== undefined) {
+      if (left.constant !== undefined && right.constant !== undefined &&
+          !(this.suppressConstantErrors > 0 && (operator === "SLASH" || operator === "PERCENT") && right.constant === 0)) {
         switch (operator) {
           case "PLUS": constant = left.constant + right.constant; break;
           case "MINUS": constant = left.constant - right.constant; break;
@@ -438,7 +452,10 @@ class SemanticAnalyzer {
           case "SLASH": constant = Math.trunc(left.constant / right.constant); break;
           case "PERCENT": constant = left.constant % right.constant; break;
         }
-        if (!Number.isSafeInteger(constant)) this.fail("SEM008", node);
+        if (!Number.isSafeInteger(constant)) {
+          if (this.suppressConstantErrors > 0) constant = undefined;
+          else this.fail("SEM008", node);
+        }
       }
       return { type: TYPE_INT, constant };
     }
