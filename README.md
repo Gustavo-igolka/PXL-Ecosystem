@@ -14,7 +14,7 @@ The repository is in active PXL 3.0 engine development. The version selector, le
 
 [Open PCS 3.0 Alpha 1](https://gustavo-igolka.github.io/PXL-Ecosystem/apps/pcs-3.0-alpha1.html) — the preserved first Alpha workspace.
 
-The original Alpha entry point remains available at [pcs-3.0-alpha.html](https://gustavo-igolka/PXL-Ecosystem/apps/pcs-3.0-alpha.html) for compatibility.
+The original Alpha entry point remains available at [pcs-3.0-alpha.html](https://gustavo-igolka.github.io/PXL-Ecosystem/apps/pcs-3.0-alpha.html) for compatibility.
 
 ## Legacy reference
 
