@@ -16,7 +16,7 @@ const ERROR_MESSAGES = Object.freeze({
   SEM012: "Превышено максимальное число процедур (200).",
   SEM013: "Превышено максимальное число одновременно активных переменных (500).",
   SEM014: "Повторяющееся имя параметра процедуры.",
-  SEM015: "Процедура может прочитать глобальную переменную до её инициализации."
+  SEM015: "Процедура может обратиться к глобальной переменной до её инициализации."
 });
 
 class SemanticFailure {
@@ -83,7 +83,7 @@ class SemanticAnalyzer {
     this.currentFunction = null;
     this.currentTopLevelIndex = -1;
     this.topLevelCalls = [];
-    this.functionGlobalReads = new Map();
+    this.functionGlobalDependencies = new Map();
     this.nextTypeId = 1;
   }
 
@@ -210,7 +210,7 @@ class SemanticAnalyzer {
     const previousFunction = this.currentFunction;
     this.currentFunction = fn.name;
     const scope = new Scope(this.globalScope, "function");
-    this.functionGlobalReads.set(fn.name, new Set());
+    this.functionGlobalDependencies.set(fn.name, new Set());
 
     for (let i = 0; i < fn.declaration.parameters.length; i += 1) {
       this.declare(
@@ -247,6 +247,9 @@ class SemanticAnalyzer {
         const symbol = scope.resolve(node.name);
         if (!symbol) this.fail("SEM001", node, "Переменная '" + node.name + "' не объявлена.");
         if (symbol.readonly) this.fail("SEM007", node, "Переменную цикла '" + node.name + "' нельзя изменять.");
+        if (this.currentFunction && symbol.scope === this.globalScope) {
+          this.functionGlobalDependencies.get(this.currentFunction).add(symbol);
+        }
         const valueType = this.inferExpression(node.value, scope, 1).type;
         this.unify(symbol.type, valueType, node);
         return;
@@ -339,7 +342,7 @@ class SemanticAnalyzer {
     const dependencyCache = new Map();
     const dependenciesFor = name => {
       if (dependencyCache.has(name)) return dependencyCache.get(name);
-      const dependencies = new Set(this.functionGlobalReads.get(name) || []);
+      const dependencies = new Set(this.functionGlobalDependencies.get(name) || []);
       for (const edge of this.callEdges.get(name) || []) {
         for (const dependency of dependenciesFor(edge.target)) {
           dependencies.add(dependency);
@@ -380,7 +383,7 @@ class SemanticAnalyzer {
         const symbol = scope.resolve(node.name);
         if (!symbol) this.fail("SEM001", node, "Переменная '" + node.name + "' не объявлена.");
         if (this.currentFunction && symbol.scope === this.globalScope) {
-          this.functionGlobalReads.get(this.currentFunction).add(symbol);
+          this.functionGlobalDependencies.get(this.currentFunction).add(symbol);
         }
         return { type: rootType(symbol.type), constant: undefined };
       }
