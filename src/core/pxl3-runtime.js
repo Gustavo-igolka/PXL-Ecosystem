@@ -120,7 +120,7 @@ class Pxl3Runtime {
     this.canvas.fill(0);
   }
 
-  drawLine(x0, y0, x1, y1) {
+  drawLine(x0, y0, x1, y1, node) {
     const code = (x, y) =>
       (x < 0 ? 1 : x >= this.width ? 2 : 0) |
       (y < 0 ? 4 : y >= this.height ? 8 : 0);
@@ -155,7 +155,7 @@ class Pxl3Runtime {
     x1 = clamp(x1, 0, this.width - 1);
     y1 = clamp(y1, 0, this.height - 1);
     const dx = Math.abs(x1 - x0);
-    this.chargeRasterWork(Math.max(dx, Math.abs(y1 - y0)) + 1, null);
+    this.chargeRasterWork(Math.max(dx, Math.abs(y1 - y0)) + 1, node);
     const sx = x0 < x1 ? 1 : -1;
     const dy = -Math.abs(y1 - y0);
     const sy = y0 < y1 ? 1 : -1;
@@ -199,7 +199,7 @@ class Pxl3Runtime {
         this.putPixel(args[0], args[1]);
         break;
       case "LINE":
-        this.drawLine(args[0], args[1], args[2], args[3]);
+        this.drawLine(args[0], args[1], args[2], args[3], node);
         break;
       case "RECT": {
         const x1 = clamp(Math.min(args[0], args[2]), 0, this.width - 1);
