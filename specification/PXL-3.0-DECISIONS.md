@@ -47,7 +47,7 @@ The error is reported on line 1. Do not expose implementation terms such as vers
 - COLOR requires a color value. CANVAS dimensions and drawing coordinates/radii require integers.
 - Top-level variables are global. Function bodies and IF/ELSEIF/ELSE/FOR bodies introduce lexical scopes. Variables are visible only in their scope and nested scopes.
 - Shadowing and duplicate declarations are forbidden. Function parameters are local; duplicate parameter names are errors. Function and variable names use separate namespaces.
-- Function declarations are collected before execution. Global variable initializers still execute in source order; a function cannot read a global before that global has been initialized. Semantic analysis checks top-level procedure calls against direct and transitive global-variable dependencies, rejecting a call that could read a later global before initialization.
+- Function declarations are collected before execution. Global variable initializers still execute in source order; a function cannot access a global before that global has been initialized. Semantic analysis checks top-level procedure calls against direct and transitive global-variable dependencies, rejecting a call that could read or assign a later global before initialization.
 - Recursion is prohibited. A static call-graph analysis rejects direct and indirect recursion before execution; the active-call limit is an additional runtime guard.
 - The FOR loop variable is local to the loop and read-only.
 - CANVAS must be the first executed graphics command and may execute only once. Any drawing or graphics-state command before CANVAS is a runtime error. Declarations do not count as graphics commands.
