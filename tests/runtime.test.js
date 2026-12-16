@@ -155,3 +155,46 @@ test("runtime: duplicate CANVAS error takes precedence over argument evaluation"
   const result = run("CANVAS 1, 1\nVAR zero = 0\nCANVAS (1 / zero), 1");
   assert.equal(result.error?.code, "RUN004");
 });
+
+
+test("runtime: LINE clips vertical and diagonal segments", () => {
+  const vertical = run("CANVAS 3, 3\\nLINE 1, -4, 1, 4");
+  assert.equal(vertical.error, null);
+  for (let y = 0; y < 3; y++) assert.deepEqual(pixel(vertical, 1, y), [0, 0, 0, 255]);
+
+  const diagonal = run("CANVAS 3, 3\\nLINE -4, -4, 4, 4");
+  assert.equal(diagonal.error, null);
+  for (let i = 0; i < 3; i++) assert.deepEqual(pixel(diagonal, i, i), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(diagonal, 0, 1), [0, 0, 0, 0]);
+});
+
+test("runtime: LINE completely outside the canvas draws nothing", () => {
+  const result = run("CANVAS 3, 3\\nLINE -5, -2, 5, -2\\nLINE 4, -5, 4, 5");
+  assert.equal(result.error, null);
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) assert.deepEqual(pixel(result, x, y), [0, 0, 0, 0]);
+  }
+});
+
+test("runtime: RECT clips partially visible bounds and ignores disjoint bounds", () => {
+  const result = run("CANVAS 3, 3\\nRECT -2, -1, 1, 1\\nRECT 5, 5, 7, 7");
+  assert.equal(result.error, null);
+  for (let y = 0; y <= 1; y++) {
+    for (let x = 0; x <= 1; x++) assert.deepEqual(pixel(result, x, y), [0, 0, 0, 255]);
+  }
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      if (x > 1 || y > 1) assert.deepEqual(pixel(result, x, y), [0, 0, 0, 0]);
+    }
+  }
+});
+
+test("runtime: OUTLINE clips visible edges without inventing canvas borders", () => {
+  const result = run("CANVAS 3, 3\\nOUTLINE -1, -1, 2, 2");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 2, 0), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 2, 1), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 2, 2), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 0, 2), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(result, 1, 1), [0, 0, 0, 0]);
+});
