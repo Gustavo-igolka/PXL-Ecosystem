@@ -67,6 +67,8 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 - [x] Add Stock, Dark, Light, Minimal and PXL Style appearance choices, independent of .pxl project metadata.
 - [x] Add responsive mobile workspace tabs for code and canvas.
 - [x] Add confirmation before replacing authored PXL source with code generated from a manual drawing.
+- [x] Add a project dirty/saved indicator for source edits, manual drawing, resize and clear operations.
+- [x] Require confirmation before saving a manual raster over different authored PXL source.
 - [ ] Build a cohesive PCS visual design system with four selectable styles.
   - [x] **Stock (default):** the polished, branded PCS appearance shown on a fresh install; balanced panels, clear hierarchy, expressive controls and restrained decoration.
   - [x] **Dark / Light:** two color schemes sharing the same layout, component language and interaction behavior; ensure readable contrast in both.
