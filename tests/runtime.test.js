@@ -43,6 +43,12 @@ test("runtime: FOR is inclusive and ascending", () => {
   assert.equal(result.error, null);
   for (let x = 0; x < 4; x++) assert.deepEqual(pixel(result, x, 0), [0, 0, 0, 255]);
 });
+test("runtime: procedure reads a global after its initialization", () => {
+  const result = run("CANVAS 2, 1\nVAR x = 1\nCALL paint()\nFUNC paint()\nPIXEL x, 0\nEND");
+  assert.equal(result.error, null);
+  assert.deepEqual(pixel(result, 1, 0), [0, 0, 0, 255]);
+});
+
 test("runtime: procedure parameters and forward declarations execute", () => {
   const result = run("CANVAS 3, 1\nCALL paint(2)\nFUNC paint(x)\nPIXEL x, 0\nEND");
   assert.equal(result.error, null);
