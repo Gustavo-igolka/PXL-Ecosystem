@@ -21,10 +21,10 @@ Status: active development. PXL 2.0 compatibility baseline is captured; PXL 3.0 
 2. [x] Implement the PXL 3.0 lexer with source-aware tokens.
 3. [x] Implement the recursive-descent parser and initial AST.
 4. [x] Add a dialect-aware source parsing entry point.
-5. [ ] Run the browser test suites for version selection, lexer, parser and source dispatch.
+5. [ ] Run the browser test suites for version selection, lexer, parser, semantic analysis and source dispatch.
 6. [ ] Re-run all 27 PXL 2.0 golden fixtures after front-end integration.
-7. [ ] Add semantic analysis: declarations, types, scopes and deterministic diagnostics.
-8. [ ] Add static function call-graph validation and recursion rejection.
+7. [x] Add semantic analysis: declarations, types, scopes and deterministic diagnostics.
+8. [x] Add static function call-graph validation and recursion rejection.
 9. [ ] Implement the AST-walker runtime and drawing API.
 10. [ ] Add the 100,000-tick budget and structural resource guards.
 11. [ ] Add runtime tests for drawing, variables, expressions, conditions, loops and procedures.
