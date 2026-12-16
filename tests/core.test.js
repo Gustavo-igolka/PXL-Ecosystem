@@ -43,6 +43,9 @@ const semanticCases = [
   ["division by zero constant", "VAR x = 10 / 0", "SEM009"],
   ["integer overflow constant", "VAR x = 9007199254740991 + 1", "SEM008"],
   ["logical condition must be integer", "IF #FFFFFF THEN\nFILL\nEND", "SEM003"],
+  ["OR short-circuits constant division by zero", "VAR x = 1 OR (1 / 0)", null],
+  ["AND short-circuits constant division by zero", "VAR x = 0 AND (1 / 0)", null],
+  ["short-circuit still type-checks unreachable operand", "VAR x = 1 OR #FFFFFF", "SEM003"],
   ["function and variable namespaces are separate", "VAR draw = 1\nFUNC draw()\nFILL\nEND\nCALL draw()", null]
 ];
 
