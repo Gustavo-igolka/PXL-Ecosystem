@@ -90,6 +90,19 @@ try {
   assert.equal(await page.locator("#preview").evaluate(el => el.height), 2);
   console.log("PASS pcs-3.0-alpha.html — PXL 2.0 fallback preserved");
 
+  await page.locator("#manualModeBtn").click();
+  await page.locator("#manualTool").selectOption("pencil");
+  const manualCanvas = page.locator("#preview");
+  await manualCanvas.evaluate(el => { el.style.width = "320px"; el.style.height = "320px"; });
+  const manualBox = await manualCanvas.boundingBox();
+  await page.mouse.click(manualBox.x + 45, manualBox.y + 55);
+  await page.locator("#manualConvert").click();
+  await page.waitForFunction(() => /PXL 3.0 выполнен/.test(document.getElementById("status")?.textContent || ""));
+  const generatedSource = await page.locator("#code").inputValue();
+  assert.match(generatedSource, /VERSION 3\.0/);
+  assert.match(generatedSource, /PIXEL 4, 5/);
+  console.log("PASS pcs-3.0-alpha.html — manual pixel converted to PXL 3.0");
+
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
