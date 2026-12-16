@@ -2,6 +2,7 @@ const DEFAULT_BUDGET = 100_000;
 const MAX_CALL_DEPTH = 100;
 const MAX_BINDINGS = 500;
 const MAX_CANVAS_SIDE = 512;
+const DEFAULT_RASTER_WORK_BUDGET = 2_097_152;
 
 class RuntimeFailure {
   constructor(code, node, message) {
@@ -59,6 +60,8 @@ class Pxl3Runtime {
   constructor(ast, options = {}) {
     this.ast = ast;
     this.budget = options.maxTicks ?? DEFAULT_BUDGET;
+    this.rasterWorkBudget = options.maxRasterWork ?? DEFAULT_RASTER_WORK_BUDGET;
+    this.rasterWork = 0;
     this.ticks = 0;
     this.bindingCount = 0;
     this.global = new Environment();
@@ -78,6 +81,13 @@ class Pxl3Runtime {
     this.ticks += amount;
     if (this.ticks > this.budget) {
       this.fail("RUN005", node, "Превышен лимит выполнения: " + this.budget + " тактов.");
+    }
+  }
+
+  chargeRasterWork(amount, node) {
+    this.rasterWork += amount;
+    if (this.rasterWork > this.rasterWorkBudget) {
+      this.fail("RUN014", node, "Превышен лимит графической работы: " + this.rasterWorkBudget + " операций.");
     }
   }
 
@@ -145,6 +155,7 @@ class Pxl3Runtime {
     x1 = clamp(x1, 0, this.width - 1);
     y1 = clamp(y1, 0, this.height - 1);
     const dx = Math.abs(x1 - x0);
+    this.chargeRasterWork(Math.max(dx, Math.abs(y1 - y0)) + 1, null);
     const sx = x0 < x1 ? 1 : -1;
     const dy = -Math.abs(y1 - y0);
     const sy = y0 < y1 ? 1 : -1;
@@ -184,6 +195,7 @@ class Pxl3Runtime {
         this.color = args[0];
         break;
       case "PIXEL":
+        this.chargeRasterWork(1, node);
         this.putPixel(args[0], args[1]);
         break;
       case "LINE":
@@ -196,6 +208,7 @@ class Pxl3Runtime {
         const y2 = clamp(Math.max(args[1], args[3]), 0, this.height - 1);
         if (Math.max(args[0], args[2]) >= 0 && Math.max(args[1], args[3]) >= 0 &&
             Math.min(args[0], args[2]) < this.width && Math.min(args[1], args[3]) < this.height) {
+          this.chargeRasterWork((x2 - x1 + 1) * (y2 - y1 + 1), node);
           for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) this.putPixel(x, y);
         }
         break;
@@ -209,6 +222,16 @@ class Pxl3Runtime {
         const xEnd = Math.min(this.width - 1, right);
         const yStart = Math.max(0, top);
         const yEnd = Math.min(this.height - 1, bottom);
+        const horizontalLength = Math.max(0, xEnd - xStart + 1);
+        const verticalStart = Math.max(yStart, top + 1);
+        const verticalEnd = Math.min(yEnd, bottom - 1);
+        const verticalLength = Math.max(0, verticalEnd - verticalStart + 1);
+        const work =
+          (top >= 0 && top < this.height ? horizontalLength : 0) +
+          (bottom !== top && bottom >= 0 && bottom < this.height ? horizontalLength : 0) +
+          (left >= 0 && left < this.width ? verticalLength : 0) +
+          (right !== left && right >= 0 && right < this.width ? verticalLength : 0);
+        this.chargeRasterWork(work, node);
         if (top >= 0 && top < this.height) {
           for (let x = xStart; x <= xEnd; x++) this.putPixel(x, top);
         }
@@ -216,16 +239,17 @@ class Pxl3Runtime {
           for (let x = xStart; x <= xEnd; x++) this.putPixel(x, bottom);
         }
         if (left >= 0 && left < this.width) {
-          for (let y = Math.max(yStart, top + 1); y <= Math.min(yEnd, bottom - 1); y++) this.putPixel(left, y);
+          for (let y = verticalStart; y <= verticalEnd; y++) this.putPixel(left, y);
         }
         if (right !== left && right >= 0 && right < this.width) {
-          for (let y = Math.max(yStart, top + 1); y <= Math.min(yEnd, bottom - 1); y++) this.putPixel(right, y);
+          for (let y = verticalStart; y <= verticalEnd; y++) this.putPixel(right, y);
         }
         break;
       }
       case "CIRCLE": {
         const [cx, cy, radius] = args;
         if (radius < 0 || radius > 512) this.fail("RUN007", node, "Радиус круга должен быть от 0 до 512.");
+        this.chargeRasterWork((radius * 2 + 1) ** 2, node);
         for (let y = -radius; y <= radius; y++) {
           for (let x = -radius; x <= radius; x++) {
             if (x * x + y * y <= radius * radius) this.putPixel(cx + x, cy + y);
@@ -234,14 +258,17 @@ class Pxl3Runtime {
         break;
       }
       case "ERASE":
+        this.chargeRasterWork(1, node);
         this.clearPixel(args[0], args[1]);
         break;
       case "FILL":
+        this.chargeRasterWork(this.width * this.height, node);
         for (let y = 0; y < this.height; y++) {
           for (let x = 0; x < this.width; x++) this.putPixel(x, y);
         }
         break;
       case "CLEAR":
+        this.chargeRasterWork(this.width * this.height, node);
         this.clearAll();
         break;
       default:
