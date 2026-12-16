@@ -214,7 +214,7 @@ test("runtime: full-size maximum-radius circle stays within default raster-work 
 
 
 test("runtime: LINE clips safe-integer extreme coordinates", () => {
-  const result = run("CANVAS 3, 3\\nLINE -9007199254740991, -9007199254740991, 9007199254740991, 9007199254740991");
+  const result = run("CANVAS 3, 3\nLINE -9007199254740991, -9007199254740991, 9007199254740991, 9007199254740991");
   assert.equal(result.error, null);
   for (let i = 0; i < 3; i++) assert.deepEqual(pixel(result, i, i), [0, 0, 0, 255]);
 });
